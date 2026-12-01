@@ -1,4 +1,4 @@
-// inline_button_handler.js - Selection floating actions & optional hover block icons with 8-language i18n
+// inline_button_handler.js - Selection floating actions & optional hover block icons with 10-language i18n
 (() => {
   const i18n = globalThis.TinyMemoI18n;
   const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};

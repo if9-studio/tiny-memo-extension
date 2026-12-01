@@ -1,5 +1,5 @@
 /* Tiny Memo popup stylesheet.
-   Rules: font-weight <= 600, no uppercase transforms, tabular-nums for counts, 1.4x width elasticity for de/fr/es. */
+   Rules: font-weight <= 600, no uppercase transforms, tabular-nums for counts, 1.4x width elasticity for de/fr/es/pt-BR/ru. */
 
 :root {
   --bg: #282c34;
@@ -138,6 +138,19 @@ body {
 
 .lang-option[aria-checked="true"] .lang-check {
   opacity: 1;
+}
+
+.lang-separator-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lang-separator {
+  height: 1px;
+  border: none;
+  margin: 4px 5px;
+  background-color: var(--line);
 }
 
 .notes-header {

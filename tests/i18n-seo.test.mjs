@@ -15,8 +15,21 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
-const PLURAL_ONE_LOCALES = new Set(["en", "de", "fr", "es"]);
-const NON_HAN_LOCALES = ["en", "ko", "de", "fr", "es"];
+const EXPECTED_LOCALES = ["en", "de", "es", "fr", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW"];
+const EXPECTED_LABELS = {
+  en: "English",
+  de: "Deutsch",
+  es: "Español",
+  fr: "Français",
+  "pt-BR": "Português",
+  ru: "Русский",
+  ja: "日本語",
+  ko: "한국어",
+  "zh-CN": "简体中文",
+  "zh-TW": "繁體中文",
+};
+const PLURAL_ONE_LOCALES = new Set(["en", "de", "fr", "es", "pt-BR", "ru"]);
+const NON_HAN_LOCALES = ["en", "de", "es", "fr", "pt-BR", "ru", "ko"];
 const CJK_HAN_RE = /[\u3400-\u9fff\uf900-\ufaff]/;
 const FLAG_EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]/u;
 
@@ -55,8 +68,8 @@ function loadI18nRuntime(overrides = {}) {
   return context;
 }
 
-test("1. Locales/*.json 8-language keys, *One plural siblings, placeholders, and zero Han leaks", async () => {
-  assert.deepEqual(SUPPORTED_LOCALES, ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es"]);
+test("1. Locales/*.json 10-language fixed order, *One plural siblings, placeholders, and zero Han leaks", async () => {
+  assert.deepEqual(SUPPORTED_LOCALES, EXPECTED_LOCALES);
   const catalog = await loadLocalesCatalog(ROOT);
 
   const enFlat = flattenStrings(catalog.en);
@@ -163,22 +176,31 @@ test("3. Extension source files have zero hardcoded Han characters, zero forbidd
 
   const popupHtml = await readFile(path.join(ROOT, "popup.html"), "utf8");
   assert.ok(popupHtml.includes('data-lang-value="system" id="optLangSystem"'), "popup.html must put System first in languageMenu");
-  for (const [locale, label] of [
-    ["en", "English"],
-    ["ja", "日本語"],
-    ["zh-CN", "简体中文"],
-    ["zh-TW", "繁體中文"],
-    ["ko", "한국어"],
-    ["de", "Deutsch"],
-    ["fr", "Français"],
-    ["es", "Español"],
-  ]) {
-    assert.ok(popupHtml.includes(`data-lang-value="${locale}" lang="${locale}"`), `Missing lang attr ${locale} in popup.html`);
-    assert.ok(popupHtml.includes(`<span class="lang-option-label">${label}</span>`), `Missing endonym option ${locale} in popup.html`);
+  assert.ok(popupHtml.includes('role="separator"'), "popup.html must include a 1px separator after System");
+  const systemIdx = popupHtml.indexOf('data-lang-value="system"');
+  const sepIdx = popupHtml.indexOf('role="separator"');
+  assert.ok(systemIdx !== -1 && sepIdx > systemIdx, "separator must follow System option in popup.html");
+
+  let prevIdx = sepIdx;
+  for (const locale of EXPECTED_LOCALES) {
+    const label = EXPECTED_LABELS[locale];
+    assert.ok(!/[()（）]/.test(label), `Endonym for ${locale} must not contain parentheses`);
+    const attrNeedle = `data-lang-value="${locale}" lang="${locale}"`;
+    const labelNeedle = `<span class="lang-option-label">${label}</span>`;
+    const attrIdx = popupHtml.indexOf(attrNeedle);
+    assert.ok(attrIdx > prevIdx, `Missing or out-of-order lang attr ${locale} in popup.html`);
+    assert.ok(popupHtml.includes(labelNeedle), `Missing endonym option ${locale} in popup.html`);
+    assert.ok(popupHtml.includes(`${attrNeedle} aria-checked="false"`), `Only System may be initially checked (${locale})`);
+    prevIdx = attrIdx;
   }
+  assert.ok(popupHtml.includes('id="optLangSystem" aria-checked="true"'), "System option must be initially checked");
   assert.ok(popupHtml.includes('<circle cx="12" cy="12" r="10" />'), "Missing Globe icon in popup.html");
   assert.ok(popupHtml.includes('stroke-width="1.75"'), "Missing v2 stroke-width=1.75 in popup.html");
   assert.ok(popupHtml.includes('stroke-width="2"'), "Missing Plan C Check stroke-width=2 in popup.html");
+
+  const popupJs = await readFile(path.join(ROOT, "popup.js"), "utf8");
+  assert.ok(!popupJs.includes("languageSelect"), "popup.js must not reference removed languageSelect");
+  assert.ok(!popupJs.includes("navigator.languages"), "popup.js must not dynamically reorder languages");
 
   const i18nJs = await readFile(path.join(ROOT, "i18n.js"), "utf8");
   for (const fn of ["globeSvg", "settingsSvg", "hashSvg", "pencilSvg", "trash2Svg", "arrowUpRightSvg", "if9WordSvg"]) {
@@ -188,12 +210,13 @@ test("3. Extension source files have zero hardcoded Han characters, zero forbidd
   const popupCss = await readFile(path.join(ROOT, "popup.css"), "utf8");
   assert.ok(!/text-transform\s*:\s*uppercase/i.test(popupCss), "popup.css must not use text-transform: uppercase");
   assert.ok(popupCss.includes("tabular-nums"), "popup.css must use tabular-nums for note counts");
+  assert.ok(popupCss.includes(".lang-separator"), "popup.css must style the 1px language menu separator");
   for (const m of popupCss.matchAll(/font-weight\s*:\s*(\d+)/g)) {
     assert.ok(Number(m[1]) <= 600, `font-weight ${m[1]} exceeds 600 in popup.css`);
   }
 });
 
-test("4. Runtime i18n engine handles locale normalization, System->en fallback, single-pass placeholders, *One plurals, and overrides", async () => {
+test("4. Runtime i18n engine handles 10-language fixed order, locale normalization, System->en fallback, single-pass placeholders, *One plurals, and overrides", async () => {
   const catalogSrc = await readFile(path.join(ROOT, "i18n-catalog.js"), "utf8");
   const i18nSrc = await readFile(path.join(ROOT, "i18n.js"), "utf8");
 
@@ -204,7 +227,17 @@ test("4. Runtime i18n engine handles locale normalization, System->en fallback, 
   vm.runInNewContext(i18nSrc, ctx);
 
   const api = ctx.TinyMemoI18n;
-  assert.equal(api.EXT_LANGUAGE_LABELS["zh-TW"], "繁體中文");
+  assert.deepEqual([...api.EXT_LANGUAGES], EXPECTED_LOCALES);
+  assert.deepEqual(Object.keys(api.EXT_LANGUAGE_LABELS), EXPECTED_LOCALES);
+  for (const locale of EXPECTED_LOCALES) {
+    assert.equal(api.EXT_LANGUAGE_LABELS[locale], EXPECTED_LABELS[locale]);
+    assert.ok(!/[()（）]/.test(api.EXT_LANGUAGE_LABELS[locale]), `Parenthesized endonym in ${locale}`);
+  }
+  assert.equal(api.normalizeLocale("pt"), "pt-BR");
+  assert.equal(api.normalizeLocale("pt-PT"), "pt-BR");
+  assert.equal(api.normalizeLocale("pt-BR"), "pt-BR");
+  assert.equal(api.normalizeLocale("ru"), "ru");
+  assert.equal(api.normalizeLocale("ru-RU"), "ru");
   assert.equal(api.normalizeLocale("zh-HK"), "zh-TW");
   assert.equal(api.normalizeLocale("zh-MO"), "zh-TW");
   assert.equal(api.normalizeLocale("zh-Hant-TW"), "zh-TW");
@@ -215,8 +248,14 @@ test("4. Runtime i18n engine handles locale normalization, System->en fallback, 
   assert.equal(api.normalizeLocale("es-MX"), "es");
 
   // Unknown system languages fall back to en, never Chinese
-  assert.equal(api.resolveBrowserLanguage(["ar-SA", "th-TH", "ru-RU"]), "en");
+  assert.equal(api.resolveBrowserLanguage(["ar-SA", "th-TH", "it-IT"]), "en");
+  assert.equal(api.resolveBrowserLanguage(["pt-PT"]), "pt-BR");
+  assert.equal(api.resolveBrowserLanguage(["ru-RU"]), "ru");
   assert.equal(await api.getActiveLanguage(), "en");
+
+  // Website links map pt-BR -> /pt-br/ and ru -> /ru/
+  assert.equal(api.getWebsiteUrl("pt-BR"), "https://tiny-memo.if9.cool/pt-br/");
+  assert.equal(api.getWebsiteUrl("ru"), "https://tiny-memo.if9.cool/ru/");
 
   // Explicit override takes priority
   assert.equal(await api.getActiveLanguage({ override: "ja" }), "ja");
@@ -230,10 +269,16 @@ test("4. Runtime i18n engine handles locale normalization, System->en fallback, 
   // *One singular vs plural resolution
   const tEn = api.createTranslator("en", ctx.__TINY_MEMO_CATALOG__);
   const tDe = api.createTranslator("de", ctx.__TINY_MEMO_CATALOG__);
+  const tPt = api.createTranslator("pt-BR", ctx.__TINY_MEMO_CATALOG__);
+  const tRu = api.createTranslator("ru", ctx.__TINY_MEMO_CATALOG__);
   const tJa = api.createTranslator("ja", ctx.__TINY_MEMO_CATALOG__);
   assert.equal(tEn("popup.notesCount", { count: 1 }), "1 note");
   assert.equal(tEn("popup.notesCount", { count: 2 }), "2 notes");
   assert.equal(tDe("popup.notesCount", { count: 1 }), "1 Notiz");
   assert.equal(tDe("popup.notesCount", { count: 3 }), "3 Notizen");
+  assert.equal(tPt("popup.notesCount", { count: 1 }), "1 nota");
+  assert.equal(tPt("popup.notesCount", { count: 3 }), "3 notas");
+  assert.equal(tRu("popup.notesCount", { count: 1 }), "1 заметка");
+  assert.equal(tRu("popup.notesCount", { count: 3 }), "Заметок: 3");
   assert.equal(tJa("popup.notesCount", { count: 1 }), "1 件");
 });

@@ -1,4 +1,4 @@
-// background.js - Tiny Memo MV3 service worker with 8-language single-source i18n
+// background.js - Tiny Memo MV3 service worker with 10-language single-source i18n
 importScripts("i18n-catalog.js", "i18n.js");
 
 const CONTEXT_MENU_ID = "addSelectionToMemo";
