@@ -1,5 +1,17 @@
 // background.js - Tiny Memo MV3 service worker with 10-language single-source i18n
-importScripts("i18n-catalog.js", "i18n.js");
+importScripts(
+  "i18n-catalog.js",
+  "catalog/de.js",
+  "catalog/es.js",
+  "catalog/fr.js",
+  "catalog/pt-BR.js",
+  "catalog/ru.js",
+  "catalog/ja.js",
+  "catalog/ko.js",
+  "catalog/zh-CN.js",
+  "catalog/zh-TW.js",
+  "i18n.js",
+);
 
 const CONTEXT_MENU_ID = "addSelectionToMemo";
 
@@ -66,6 +78,7 @@ async function synthesizeSpeech(text) {
 
     const response = await fetch("http://localhost:5020/api/tts", {
       method: "POST",
+      signal: AbortSignal.timeout(120000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text,
@@ -92,7 +105,7 @@ async function synthesizeSpeech(text) {
 async function getAvailableVoices() {
   const t = await getTranslator();
   try {
-    const response = await fetch("http://localhost:5020/api/voices");
+    const response = await fetch("http://localhost:5020/api/voices", { signal: AbortSignal.timeout(15000) });
     if (!response.ok) {
       throw new Error(t("background.fetchVoicesFailed", { status: response.status }));
     }

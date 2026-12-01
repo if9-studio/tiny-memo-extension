@@ -53,15 +53,21 @@ export function buildChromeMessagesJson(dict) {
   };
 }
 
-export function renderCatalogScript(catalog) {
-  const serialized = JSON.stringify(catalog, null, 2);
-  return `// Auto-generated from Locales/*.json by scripts/sync-locales.mjs. Do not edit manually.\n(function (globalScope) {\n  globalScope.__TINY_MEMO_CATALOG__ = ${serialized};\n})(typeof globalThis !== "undefined" ? globalThis : self);\n`;
+export function catalogFile(locale) {
+  return locale === "en" ? "i18n-catalog.js" : `catalog/${locale}.js`;
+}
+
+export function renderCatalogScript(locale, messages) {
+  const init = locale === "en" ? "globalThis.__TINY_MEMO_CATALOG__ = Object.create(null);\n" : "";
+  return `// Generated from Locales/${locale}.json by scripts/sync-locales.mjs.\n${init}globalThis.__TINY_MEMO_CATALOG__[${JSON.stringify(locale)}] = ${JSON.stringify(messages, null, 2)};\n`;
 }
 
 export async function syncLocales(rootDir = ROOT) {
   const catalog = await loadLocalesCatalog(rootDir);
 
+  await mkdir(path.join(rootDir, "catalog"), { recursive: true });
   for (const locale of SUPPORTED_LOCALES) {
+    await writeFile(path.join(rootDir, catalogFile(locale)), renderCatalogScript(locale, catalog[locale]), "utf8");
     const chromeDir = LOCALE_TO_CHROME_DIR[locale];
     const outDir = path.join(rootDir, "_locales", chromeDir);
     await mkdir(outDir, { recursive: true });
@@ -69,7 +75,6 @@ export async function syncLocales(rootDir = ROOT) {
     await writeFile(path.join(outDir, "messages.json"), JSON.stringify(messages, null, 2) + "\n", "utf8");
   }
 
-  await writeFile(path.join(rootDir, "i18n-catalog.js"), renderCatalogScript(catalog), "utf8");
   return { locales: SUPPORTED_LOCALES.length };
 }
 
