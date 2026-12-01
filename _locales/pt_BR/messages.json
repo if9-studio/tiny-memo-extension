@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Tiny Memo",
+    "description": "Extension name shown in Chrome Web Store and extensions page."
+  },
+  "extDescription": {
+    "message": "Reúna trechos de texto selecionados da web em uma lista Markdown limpa, com TTS local opcional.",
+    "description": "Extension description shown in Chrome Web Store and extensions page."
+  },
+  "actionDefaultTitle": {
+    "message": "Tiny Memo",
+    "description": "Tooltip title for the browser action button."
+  },
+  "commandAddSelection": {
+    "message": "Adicionar texto selecionado ao Tiny Memo",
+    "description": "Keyboard shortcut command description for adding selected text."
+  }
+}

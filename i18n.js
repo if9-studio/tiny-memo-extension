@@ -1,31 +1,35 @@
-// Tiny Memo Chrome MV3 Extension 8-language runtime i18n, canonical v2 SVG icons, and if9 wordmark.
+// Tiny Memo Chrome MV3 Extension 10-language runtime i18n, canonical v2 SVG icons, and if9 wordmark.
 (function (globalScope) {
-  const EXT_LANGUAGES = ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es"];
+  const EXT_LANGUAGES = ["en", "de", "es", "fr", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW"];
   const EXT_DEFAULT_LANGUAGE = "en";
-  const PLURAL_ONE_LANGUAGES = new Set(["en", "de", "fr", "es"]);
+  const PLURAL_ONE_LANGUAGES = new Set(["en", "de", "fr", "es", "pt-BR", "ru"]);
 
   const EXT_LANGUAGE_LABELS = {
     en: "English",
+    de: "Deutsch",
+    es: "Español",
+    fr: "Français",
+    "pt-BR": "Português",
+    ru: "Русский",
     ja: "日本語",
+    ko: "한국어",
     "zh-CN": "简体中文",
     "zh-TW": "繁體中文",
-    ko: "한국어",
-    de: "Deutsch",
-    fr: "Français",
-    es: "Español",
   };
 
   function normalizeLocale(raw) {
     if (typeof raw !== "string") return null;
     const clean = raw.trim().replace(/_/g, "-").toLowerCase();
     if (!clean) return null;
-    if (/^zh-(tw|hk|mo|hant)(?:-|$)/.test(clean)) return "zh-TW";
-    if (clean === "zh" || clean.startsWith("zh-")) return "zh-CN";
-    for (const locale of EXT_LANGUAGES) {
-      if (locale === "zh-CN" || locale === "zh-TW") continue;
-      const lower = locale.toLowerCase();
-      if (clean === lower || clean.startsWith(`${lower}-`)) return locale;
+    const parts = clean.split("-").filter(Boolean);
+    if (!parts.length) return null;
+    const primary = parts[0];
+    if (primary === "zh") {
+      return parts.some((p) => p === "tw" || p === "hk" || p === "mo" || p === "hant") ? "zh-TW" : "zh-CN";
     }
+    if (primary === "pt") return "pt-BR";
+    if (primary === "ru") return "ru";
+    if (EXT_LANGUAGES.includes(primary)) return primary;
     return null;
   }
 
@@ -247,13 +251,15 @@
     const lang = normalizeLocale(language) || EXT_DEFAULT_LANGUAGE;
     const prefixMap = {
       en: "",
+      de: "/de",
+      es: "/es",
+      fr: "/fr",
+      "pt-BR": "/pt-br",
+      ru: "/ru",
       ja: "/ja",
+      ko: "/ko",
       "zh-CN": "/zh-cn",
       "zh-TW": "/zh-tw",
-      ko: "/ko",
-      de: "/de",
-      fr: "/fr",
-      es: "/es",
     };
     const prefix = prefixMap[lang] || "";
     return prefix ? `https://tiny-memo.if9.cool${prefix}/` : "https://tiny-memo.if9.cool/";

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency static site builder for tiny-memo-web (16 localized pages + sitemap.xml + robots.txt + llms.txt + _redirects + assets/).
+// Zero-dependency static site builder for tiny-memo-web (20 localized pages + sitemap.xml + robots.txt + llms.txt + _redirects + assets/).
 import { existsSync } from "node:fs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";

@@ -1,4 +1,4 @@
-// popup.js - Tiny Memo extension popup UI controller with 8-language runtime i18n
+// popup.js - Tiny Memo extension popup UI controller with 10-language runtime i18n
 document.addEventListener("DOMContentLoaded", async () => {
   const i18n = globalThis.TinyMemoI18n;
   const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
@@ -532,7 +532,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (namespace !== "local") return;
     if (changes.appLanguage) {
       const pref = i18n.normalizeLanguagePreference(changes.appLanguage.newValue) || "system";
-      languageSelect.value = pref;
+      syncLanguageMenuChecked(pref);
       activeLanguage = await i18n.getActiveLanguage();
       applyTranslations();
     }

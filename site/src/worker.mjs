@@ -1,4 +1,4 @@
-// Edge worker: single-hop 301 canonical redirects (/en, /en/*, /zh, /zh-CN, /zh-TW, ?lang=) with zero Set-Cookie / Vary: Cookie.
+// Edge worker: single-hop 301 canonical redirects (/en, /en/*, /pt, /pt-BR, /zh, /zh-CN, /zh-TW, ?lang=) with zero Set-Cookie / Vary: Cookie.
 import { localePath, normalizeLocale } from "./brand.mjs";
 
 const STATIC_BYPASS_PATHS = new Set(["/sitemap.xml", "/robots.txt", "/llms.txt", "/favicon.ico", "/_redirects"]);

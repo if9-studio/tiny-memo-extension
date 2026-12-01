@@ -1,41 +1,47 @@
-// @if9/brand framework-free SVG wordmark & Tiny Memo 8-language canonical routing helpers.
+// @if9/brand framework-free SVG wordmark & Tiny Memo 10-language canonical routing helpers.
 export const SITE_ORIGIN = "https://tiny-memo.if9.cool";
 export const HUB_ORIGIN = "https://if9.cool";
-export const SUPPORTED_LANGS = ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es"];
+export const SUPPORTED_LANGS = ["en", "de", "es", "fr", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW"];
 export const X_DEFAULT_LANG = "en";
 
 export const LANG_LABELS = {
   en: "English",
+  de: "Deutsch",
+  es: "Español",
+  fr: "Français",
+  "pt-BR": "Português",
+  ru: "Русский",
   ja: "日本語",
+  ko: "한국어",
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",
-  ko: "한국어",
-  de: "Deutsch",
-  fr: "Français",
-  es: "Español",
 };
 
 export const LANG_PREFIX = {
   en: "",
+  de: "/de",
+  es: "/es",
+  fr: "/fr",
+  "pt-BR": "/pt-br",
+  ru: "/ru",
   ja: "/ja",
+  ko: "/ko",
   "zh-CN": "/zh-cn",
   "zh-TW": "/zh-tw",
-  ko: "/ko",
-  de: "/de",
-  fr: "/fr",
-  es: "/es",
 };
 
 const PRIMARY_LANG_MAP = {
   en: "en",
+  de: "de",
+  es: "es",
+  fr: "fr",
+  pt: "pt-BR",
+  ru: "ru",
   ja: "ja",
   ko: "ko",
-  de: "de",
-  fr: "fr",
-  es: "es",
 };
 
-/** Normalize BCP-47 / URL prefix / ?lang= into canonical 8-language code. */
+/** Normalize BCP-47 / URL prefix / ?lang= into canonical 10-language code. */
 export function normalizeLocale(raw) {
   if (typeof raw !== "string") return null;
   const clean = raw.trim().toLowerCase().replace(/_/g, "-");

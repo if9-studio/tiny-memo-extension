@@ -9,13 +9,15 @@ const ROOT = path.resolve(__dirname, "..");
 
 export const LOCALE_TO_CHROME_DIR = {
   en: "en",
+  de: "de",
+  es: "es",
+  fr: "fr",
+  "pt-BR": "pt_BR",
+  ru: "ru",
   ja: "ja",
+  ko: "ko",
   "zh-CN": "zh_CN",
   "zh-TW": "zh_TW",
-  ko: "ko",
-  de: "de",
-  fr: "fr",
-  es: "es",
 };
 
 export const SUPPORTED_LOCALES = Object.keys(LOCALE_TO_CHROME_DIR);

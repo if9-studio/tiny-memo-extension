@@ -12,8 +12,21 @@ import { buildSite, outFilePath } from "./build.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, "..", "dist");
 
-const EXPECTED_PAGE_COUNT = 16; // 8 languages × 2 routes (/ and /vs-web-clippers)
-const NON_HAN_LANGS = new Set(["en", "ko", "de", "fr", "es"]);
+const EXPECTED_LANGS = ["en", "de", "es", "fr", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW"];
+const EXPECTED_LABELS = {
+  en: "English",
+  de: "Deutsch",
+  es: "Español",
+  fr: "Français",
+  "pt-BR": "Português",
+  ru: "Русский",
+  ja: "日本語",
+  ko: "한국어",
+  "zh-CN": "简体中文",
+  "zh-TW": "繁體中文",
+};
+const EXPECTED_PAGE_COUNT = 20; // 10 languages × 2 routes (/ and /vs-web-clippers)
+const NON_HAN_LANGS = new Set(["en", "de", "es", "fr", "pt-BR", "ru", "ko"]);
 const CJK_HAN_RE = /[\u3400-\u9fff\uf900-\ufaff]/;
 const FLAG_EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]/u;
 const PACKAGE_EXT_RE = /\.(zip|crx|xpi|dmg|exe|apk|ipa|pkg|deb)\b/i;
@@ -57,13 +70,18 @@ function stripWhitelistedMenuEndonyms(html) {
   ));
 }
 
-test("SUPPORTED_LANGS covers all 8 standard languages and 2 routes (16 pages)", () => {
-  assert.deepEqual(SUPPORTED_LANGS, ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es"]);
+test("SUPPORTED_LANGS covers all 10 standard languages in fixed order and 2 routes (20 pages)", () => {
+  assert.deepEqual(SUPPORTED_LANGS, EXPECTED_LANGS);
+  assert.deepEqual(Object.keys(LANG_LABELS), EXPECTED_LANGS);
+  for (const locale of EXPECTED_LANGS) {
+    assert.equal(LANG_LABELS[locale], EXPECTED_LABELS[locale]);
+    assert.ok(!/[()（）]/.test(LANG_LABELS[locale]), `Endonym for ${locale} must not contain parentheses`);
+  }
   assert.deepEqual(ALL_PAGE_SLUGS, ["", "vs-web-clippers"]);
   assert.equal(SUPPORTED_LANGS.length * ALL_PAGE_SLUGS.length, EXPECTED_PAGE_COUNT);
 });
 
-test("pre-launch build produces 16 localized pages with zero leaks, valid SEO/JSON-LD, 0 CJK leaks, and zero dead links", async () => {
+test("pre-launch build produces 20 localized pages with fixed menu order, zero leaks, valid SEO/JSON-LD, 0 CJK leaks, and zero dead links", async () => {
   process.env.TINY_MEMO_BUILD_OFFLINE = "1";
   process.env.TINY_MEMO_FORCE_RELEASE_LIVE = "0";
   const res = await buildSite();
@@ -118,9 +136,15 @@ test("pre-launch build produces 16 localized pages with zero leaks, valid SEO/JS
 
       assert.ok(html.includes('stroke-width="1.75"'), `missing Globe stroke-width in ${file}`);
       assert.ok(html.includes('<circle cx="12" cy="12" r="10"/>'), `missing Globe circle in ${file}`);
+      const menuMatch = html.match(/<ul data-lang-list[^>]*>([\s\S]*?)<\/ul>/);
+      assert.ok(menuMatch, `missing data-lang-list in ${file}`);
+      const menuHtml = menuMatch[1];
+      assert.ok(!menuHtml.includes('data-locale="system"') && !menuHtml.includes('role="separator"'), `site menu must not include Follow System in ${file}`);
+      const renderedMenuLocales = [...menuHtml.matchAll(/<li data-locale="([^"]+)">/g)].map((m) => m[1]);
+      assert.deepEqual(renderedMenuLocales, EXPECTED_LANGS, `site language menu order mismatch in ${file}`);
       for (const l of SUPPORTED_LANGS) {
-        assert.ok(html.includes(`href="${localePath(l, slug)}" hreflang="${l}" lang="${l}"`), `missing menu item ${l} in ${file}`);
-        assert.ok(html.includes(LANG_LABELS[l]), `missing Endonym ${LANG_LABELS[l]} in ${file}`);
+        assert.ok(menuHtml.includes(`href="${localePath(l, slug)}" hreflang="${l}" lang="${l}"`), `missing menu item ${l} in ${file}`);
+        assert.ok(menuHtml.includes(`<span>${LANG_LABELS[l]}</span>`), `missing Endonym ${LANG_LABELS[l]} in ${file}`);
       }
 
       const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -203,7 +227,15 @@ test("sitemap.xml, robots.txt, llms.txt, _redirects, and site.js syntax are vali
   const js = await readFile(path.join(DIST_DIR, "assets/site.js"), "utf8");
   new vm.Script(js, { filename: "site.js" });
   assert.ok(js.includes("app=tiny-memo&platform=extension"), "site.js must query tiny-memo extension release-status");
-  assert.ok(js.includes("orderLocales"), "site.js must implement orderLocales");
+  assert.ok(!js.includes("orderLocales"), "site.js must not implement dynamic orderLocales");
+  assert.ok(!js.includes("TIMEZONE_LOCALE_HINTS"), "site.js must not reorder locales by timezone");
+  assert.ok(!js.includes("navigator.languages"), "site.js must not reorder locales by navigator.languages");
+  assert.ok(!js.includes("timeZone"), "site.js must not read Intl timeZone for locale ordering");
+  assert.ok(js.includes('"pt-BR"') && js.includes("ru:"), "site.js must include pt-BR and ru copy");
+
+  const redirects = await readFile(path.join(DIST_DIR, "_redirects"), "utf8");
+  assert.ok(redirects.includes("/pt /pt-br/ 301"), "_redirects must redirect /pt to /pt-br/");
+  assert.ok(redirects.includes("/pt/* /pt-br/:splat 301"), "_redirects must redirect /pt/* to /pt-br/:splat");
 });
 
 test("Worker performs single-hop 301 canonical redirects with zero Set-Cookie and zero Vary", async () => {
@@ -211,10 +243,17 @@ test("Worker performs single-hop 301 canonical redirects with zero Set-Cookie an
     ["https://tiny-memo.if9.cool/en", "https://tiny-memo.if9.cool/"],
     ["https://tiny-memo.if9.cool/en/", "https://tiny-memo.if9.cool/"],
     ["https://tiny-memo.if9.cool/en/vs-web-clippers", "https://tiny-memo.if9.cool/vs-web-clippers"],
+    ["https://tiny-memo.if9.cool/pt", "https://tiny-memo.if9.cool/pt-br/"],
+    ["https://tiny-memo.if9.cool/pt/", "https://tiny-memo.if9.cool/pt-br/"],
+    ["https://tiny-memo.if9.cool/pt/vs-web-clippers", "https://tiny-memo.if9.cool/pt-br/vs-web-clippers"],
+    ["https://tiny-memo.if9.cool/pt-BR", "https://tiny-memo.if9.cool/pt-br/"],
+    ["https://tiny-memo.if9.cool/pt-br", "https://tiny-memo.if9.cool/pt-br/"],
     ["https://tiny-memo.if9.cool/zh", "https://tiny-memo.if9.cool/zh-cn/"],
     ["https://tiny-memo.if9.cool/zh-CN/vs-web-clippers", "https://tiny-memo.if9.cool/zh-cn/vs-web-clippers"],
     ["https://tiny-memo.if9.cool/zh-TW", "https://tiny-memo.if9.cool/zh-tw/"],
     ["https://tiny-memo.if9.cool/?lang=ja", "https://tiny-memo.if9.cool/ja/"],
+    ["https://tiny-memo.if9.cool/?lang=pt", "https://tiny-memo.if9.cool/pt-br/"],
+    ["https://tiny-memo.if9.cool/?lang=ru", "https://tiny-memo.if9.cool/ru/"],
     ["https://tiny-memo.if9.cool/vs-web-clippers?lang=de", "https://tiny-memo.if9.cool/de/vs-web-clippers"],
   ];
   for (const [input, expected] of cases) {
@@ -226,8 +265,17 @@ test("Worker performs single-hop 301 canonical redirects with zero Set-Cookie an
     assert.equal(res.headers.get("Vary"), null);
   }
   assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/"), null);
+  assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/pt-br/"), null);
+  assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/pt-br/vs-web-clippers"), null);
+  assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/ru/"), null);
+  assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/ru/vs-web-clippers"), null);
   assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/ja/"), null);
   assert.equal(resolveCanonicalRedirect("https://tiny-memo.if9.cool/vs-web-clippers"), null);
+  assert.equal(normalizeLocale("pt"), "pt-BR");
+  assert.equal(normalizeLocale("pt-PT"), "pt-BR");
+  assert.equal(normalizeLocale("pt-BR"), "pt-BR");
+  assert.equal(normalizeLocale("ru"), "ru");
+  assert.equal(normalizeLocale("ru-RU"), "ru");
   assert.equal(normalizeLocale("zh-Hant-TW"), "zh-TW");
   assert.equal(normalizeLocale("ko-KR"), "ko");
 });

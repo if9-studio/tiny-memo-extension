@@ -1,4 +1,4 @@
-// Pure HTML, Sitemap, robots.txt, llms.txt, and _redirects renderer (8 languages x 2 routes = 16 pages).
+// Pure HTML, Sitemap, robots.txt, llms.txt, and _redirects renderer (10 languages x 2 routes = 20 pages).
 import {
   HUB_ORIGIN,
   LANG_LABELS,
@@ -485,6 +485,10 @@ export function renderRedirects() {
   return [
     "/en / 301",
     "/en/* /:splat 301",
+    "/pt /pt-br/ 301",
+    "/pt/* /pt-br/:splat 301",
+    "/pt-BR /pt-br/ 301",
+    "/pt-BR/* /pt-br/:splat 301",
     "/zh /zh-cn/ 301",
     "/zh/* /zh-cn/:splat 301",
     "/zh-CN /zh-cn/ 301",
