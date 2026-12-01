@@ -35,7 +35,20 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["i18n-catalog.js", "i18n.js", "inline_button_handler.js"],
+      "js": [
+        "i18n-catalog.js",
+        "catalog/de.js",
+        "catalog/es.js",
+        "catalog/fr.js",
+        "catalog/pt-BR.js",
+        "catalog/ru.js",
+        "catalog/ja.js",
+        "catalog/ko.js",
+        "catalog/zh-CN.js",
+        "catalog/zh-TW.js",
+        "i18n.js",
+        "inline_button_handler.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }

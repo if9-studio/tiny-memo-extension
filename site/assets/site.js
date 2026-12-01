@@ -99,7 +99,7 @@
   const WAITLIST_API = "https://if9.cool/api/public/waitlist";
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  const pageLang = () => (root.lang in TEXT ? root.lang : "en");
+  const pageLang = () => (Object.hasOwn(TEXT, root.lang) ? root.lang : "en");
   const strings = () => TEXT[pageLang()];
 
   const store = {
@@ -156,7 +156,7 @@
   };
 
   if ("fetch" in window) {
-    fetch(RELEASE_STATUS_API, { credentials: "omit" })
+    fetch(RELEASE_STATUS_API, { credentials: "omit", signal: AbortSignal.timeout(5000) })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data || typeof data.live !== "boolean") return;
@@ -178,7 +178,7 @@
     const input = form.querySelector("input[type='email']");
     const btn = form.querySelector("button[type='submit']");
     const msg = form.parentElement?.querySelector("[data-waitlist-msg]");
-    if (!input || !btn || !msg) return;
+    if (!input || !btn || btn.disabled || !msg) return;
 
     const email = input.value.trim();
     if (!EMAIL_RE.test(email)) {
@@ -200,6 +200,7 @@
 
     try {
       const res = await fetch(WAITLIST_API, {
+        signal: AbortSignal.timeout(15000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "omit",

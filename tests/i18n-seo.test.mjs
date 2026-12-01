@@ -8,6 +8,7 @@ import {
   LOCALE_TO_CHROME_DIR,
   SUPPORTED_LOCALES,
   buildChromeMessagesJson,
+  catalogFile,
   loadLocalesCatalog,
   renderCatalogScript,
 } from "../scripts/sync-locales.mjs";
@@ -125,11 +126,18 @@ test("2. _locales/*/messages.json and i18n-catalog.js are 100% synced with Local
     assert.deepEqual(actual, expected, `_locales/${chromeDir}/messages.json out of sync with Locales/${locale}.json`);
   }
 
-  const actualCatalogScript = await readFile(path.join(ROOT, "i18n-catalog.js"), "utf8");
-  const expectedCatalogScript = renderCatalogScript(catalog);
-  assert.equal(actualCatalogScript, expectedCatalogScript, "i18n-catalog.js out of sync with Locales/*.json");
-
+  const scripts = [...SUPPORTED_LOCALES.map(catalogFile), "i18n.js"];
   const manifest = JSON.parse(await readFile(path.join(ROOT, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.content_scripts[0].js.slice(0, scripts.length), scripts);
+  const popup = await readFile(path.join(ROOT, manifest.action.default_popup), "utf8");
+  assert.deepEqual([...popup.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).slice(0, scripts.length), scripts);
+  const background = await readFile(path.join(ROOT, manifest.background.service_worker), "utf8");
+  const imports = background.match(/importScripts\(([^)]*)\)/)[1];
+  assert.deepEqual([...imports.matchAll(/"([^"]+)"/g)].map(m => m[1]), scripts);
+  for (const locale of SUPPORTED_LOCALES) {
+    const actual = await readFile(path.join(ROOT, catalogFile(locale)), "utf8");
+    assert.equal(actual, renderCatalogScript(locale, catalog[locale]));
+  }
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.default_locale, "en");
   assert.equal(manifest.name, "__MSG_extName__");
@@ -217,7 +225,9 @@ test("3. Extension source files have zero hardcoded Han characters, zero forbidd
 });
 
 test("4. Runtime i18n engine handles 10-language fixed order, locale normalization, System->en fallback, single-pass placeholders, *One plurals, and overrides", async () => {
-  const catalogSrc = await readFile(path.join(ROOT, "i18n-catalog.js"), "utf8");
+  const catalogSrc = (await Promise.all(SUPPORTED_LOCALES.map(locale =>
+    readFile(path.join(ROOT, catalogFile(locale)), "utf8"),
+  ))).join("\n");
   const i18nSrc = await readFile(path.join(ROOT, "i18n.js"), "utf8");
 
   const ctx = loadI18nRuntime({
