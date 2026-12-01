@@ -1,7 +1,6 @@
-// Tiny Memo website client script: theme toggle, orderLocales, mobile menu, prelaunch release-status & waitlist.
+// Tiny Memo website client script: theme toggle, mobile menu, prelaunch release-status & waitlist.
 (() => {
   const root = document.documentElement;
-  const SUPPORTED = ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es"];
 
   const TEXT = {
     en: {
@@ -13,6 +12,51 @@
         error: "Couldn't save right now. Try again shortly or email hello@if9.cool.",
       },
     },
+    de: {
+      theme: { dark: "Zum hellen Modus wechseln", light: "Zum dunklen Editor-Modus wechseln" },
+      waitlist: {
+        sending: "Wird gespeichert …",
+        ok: "Du stehst auf der Liste! Wir senden genau eine E-Mail zum Start von Tiny Memo im Chrome Web Store.",
+        invalid: "Bitte gib eine gültige E-Mail-Adresse ein.",
+        error: "Speichern gerade nicht möglich. Bitte erneut versuchen oder an hello@if9.cool schreiben.",
+      },
+    },
+    es: {
+      theme: { dark: "Cambiar a modo claro", light: "Cambiar a modo oscuro" },
+      waitlist: {
+        sending: "Guardando…",
+        ok: "¡Apuntado! Te enviaremos un único correo cuando Tiny Memo llegue a Chrome Web Store.",
+        invalid: "Introduce una dirección de correo válida.",
+        error: "No se pudo guardar ahora mismo. Inténtalo de nuevo o escribe a hello@if9.cool.",
+      },
+    },
+    fr: {
+      theme: { dark: "Passer au thème clair", light: "Passer au thème sombre" },
+      waitlist: {
+        sending: "Enregistrement…",
+        ok: "C’est noté ! Vous recevrez un seul e-mail dès le lancement de Tiny Memo sur le Chrome Web Store.",
+        invalid: "Veuillez saisir une adresse e-mail valide.",
+        error: "Impossible d’enregistrer pour le moment. Réessayez ou écrivez à hello@if9.cool.",
+      },
+    },
+    "pt-BR": {
+      theme: { dark: "Alternar para modo claro", light: "Alternar para modo escuro" },
+      waitlist: {
+        sending: "Salvando…",
+        ok: "Você está na lista! Enviaremos apenas um e-mail quando o Tiny Memo estrear na Chrome Web Store.",
+        invalid: "Informe um endereço de e-mail válido.",
+        error: "Não foi possível salvar agora. Tente novamente em instantes ou escreva para hello@if9.cool.",
+      },
+    },
+    ru: {
+      theme: { dark: "Переключиться на светлую тему", light: "Переключиться на тёмную тему" },
+      waitlist: {
+        sending: "Сохранение…",
+        ok: "Готово! Мы отправим одно письмо, когда Tiny Memo появится в Chrome Web Store.",
+        invalid: "Укажите корректный адрес электронной почты.",
+        error: "Не удалось сохранить сейчас. Попробуйте чуть позже или напишите на hello@if9.cool.",
+      },
+    },
     ja: {
       theme: { dark: "ライト表示に切り替え", light: "ダーク表示に切り替え" },
       waitlist: {
@@ -20,6 +64,15 @@
         ok: "登録しました。Tiny Memo の Chrome ウェブストア公開当日にメールで 1 通だけお知らせします。",
         invalid: "有効なメールアドレスを入力してください。",
         error: "現在送信できません。しばらくしてから再度お試しいただくか hello@if9.cool までご連絡ください。",
+      },
+    },
+    ko: {
+      theme: { dark: "라이트 모드로 전환", light: "다크 모드로 전환" },
+      waitlist: {
+        sending: "저장 중…",
+        ok: "등록되었습니다! Tiny Memo Chrome 웹 스토어 출시 당일 이메일 한 통으로 알려드립니다.",
+        invalid: "유효한 이메일 주소를 입력해 주세요.",
+        error: "지금 저장할 수 없습니다. 잠시 후 다시 시도하거나 hello@if9.cool로 문의해 주세요.",
       },
     },
     "zh-CN": {
@@ -40,99 +93,7 @@
         error: "目前無法送出，請稍後再試或來信至 hello@if9.cool。",
       },
     },
-    ko: {
-      theme: { dark: "라이트 모드로 전환", light: "다크 모드로 전환" },
-      waitlist: {
-        sending: "저장 중…",
-        ok: "등록되었습니다! Tiny Memo Chrome 웹 스토어 출시 당일 이메일 한 통으로 알려드립니다.",
-        invalid: "유효한 이메일 주소를 입력해 주세요.",
-        error: "지금 저장할 수 없습니다. 잠시 후 다시 시도하거나 hello@if9.cool로 문의해 주세요.",
-      },
-    },
-    de: {
-      theme: { dark: "Zum hellen Modus wechseln", light: "Zum dunklen Editor-Modus wechseln" },
-      waitlist: {
-        sending: "Wird gespeichert …",
-        ok: "Du stehst auf der Liste! Wir senden genau eine E-Mail zum Start von Tiny Memo im Chrome Web Store.",
-        invalid: "Bitte gib eine gültige E-Mail-Adresse ein.",
-        error: "Speichern gerade nicht möglich. Bitte erneut versuchen oder an hello@if9.cool schreiben.",
-      },
-    },
-    fr: {
-      theme: { dark: "Passer au thème clair", light: "Passer au thème sombre" },
-      waitlist: {
-        sending: "Enregistrement…",
-        ok: "C’est noté ! Vous recevrez un seul e-mail dès le lancement de Tiny Memo sur le Chrome Web Store.",
-        invalid: "Veuillez saisir une adresse e-mail valide.",
-        error: "Impossible d’enregistrer pour le moment. Réessayez ou écrivez à hello@if9.cool.",
-      },
-    },
-    es: {
-      theme: { dark: "Cambiar a modo claro", light: "Cambiar a modo oscuro" },
-      waitlist: {
-        sending: "Guardando…",
-        ok: "¡Apuntado! Te enviaremos un único correo cuando Tiny Memo llegue a Chrome Web Store.",
-        invalid: "Introduce una dirección de correo válida.",
-        error: "No se pudo guardar ahora mismo. Inténtalo de nuevo o escribe a hello@if9.cool.",
-      },
-    },
   };
-
-  const TIMEZONE_LOCALE_HINTS = {
-    "Asia/Tokyo": "ja",
-    "Asia/Seoul": "ko",
-    "Asia/Shanghai": "zh-CN",
-    "Asia/Chongqing": "zh-CN",
-    "Asia/Taipei": "zh-TW",
-    "Asia/Hong_Kong": "zh-TW",
-    "Asia/Macau": "zh-TW",
-    "Europe/Berlin": "de",
-    "Europe/Vienna": "de",
-    "Europe/Zurich": "de",
-    "Europe/Paris": "fr",
-    "Europe/Madrid": "es",
-  };
-
-  const normalizeLocale = (raw) => {
-    if (typeof raw !== "string") return null;
-    const clean = raw.trim().toLowerCase().replace(/_/g, "-");
-    if (!clean) return null;
-    const parts = clean.split("-").filter(Boolean);
-    if (!parts.length) return null;
-    if (parts[0] === "zh") {
-      return parts.some((p) => p === "tw" || p === "hk" || p === "mo" || p === "hant") ? "zh-TW" : "zh-CN";
-    }
-    return SUPPORTED.find((code) => code.toLowerCase() === parts[0]) || null;
-  };
-
-  const orderLocales = () => {
-    const preferred = [];
-    const pushUnique = (code) => {
-      if (code && SUPPORTED.includes(code) && !preferred.includes(code)) preferred.push(code);
-    };
-    const navLangs = Array.isArray(navigator.languages) && navigator.languages.length
-      ? navigator.languages
-      : [navigator.language];
-    navLangs.forEach((tag) => pushUnique(normalizeLocale(tag)));
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz && TIMEZONE_LOCALE_HINTS[tz]) pushUnique(TIMEZONE_LOCALE_HINTS[tz]);
-    } catch {
-      /* ignore unavailable timezone */
-    }
-    const finalOrder = [...preferred, ...SUPPORTED.filter((code) => !preferred.includes(code))];
-    document.querySelectorAll("[data-lang-list]").forEach((list) => {
-      const byCode = new Map(
-        [...list.querySelectorAll("li[data-locale]")].map((li) => [li.getAttribute("data-locale"), li])
-      );
-      if (byCode.size !== SUPPORTED.length) return;
-      finalOrder.forEach((code) => {
-        const item = byCode.get(code);
-        if (item) list.appendChild(item);
-      });
-    });
-  };
-  orderLocales();
 
   const RELEASE_STATUS_API = "https://if9.cool/api/public/release-status?app=tiny-memo&platform=extension";
   const WAITLIST_API = "https://if9.cool/api/public/waitlist";

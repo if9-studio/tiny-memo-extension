@@ -1,4 +1,4 @@
-// Objective comparison page (/vs-web-clippers) across all 8 standard languages.
+// Objective comparison page (/vs-web-clippers) across all 10 standard languages.
 export const COMPARE = {
   en: {
     title: "Tiny Memo vs Full Web Clippers",
@@ -229,6 +229,64 @@ export const COMPARE = {
       {
         q: "¿Dónde puedo pegar el Markdown copiado?",
         a: "Las líneas `- nota` van directo al portapapeles para pegarlas en Obsidian, Notion, Notas, GitHub o cualquier editor de texto plano.",
+      },
+    ],
+  },
+  "pt-BR": {
+    title: "Tiny Memo vs Web Clippers completos",
+    description: "Comparativo objetivo entre o Tiny Memo e clippers de página inteira como Notion, Evernote e Obsidian Web Clipper: agilidade na captura de trechos, contas, armazenamento local e exportação em Markdown.",
+    lede: "Web clippers completos são ótimos para arquivar artigos inteiros com imagens na nuvem ou em cofres locais. O Tiny Memo segue um caminho deliberadamente enxuto: capturar frases curtas rapidamente em uma lista Markdown temporária.",
+    whoHead: "Escolhendo a ferramenta certa",
+    whoList: [
+      { who: "Escolha um Web Clipper completo (Notion / Evernote / Obsidian)", fit: "se você quer salvar artigos inteiros, layouts HTML completos, favoritos e metadados diretamente em um caderno estruturado ou cofre." },
+      { who: "Escolha o Tiny Memo", fit: "se você quer coletar citações curtas em várias abas sem fazer login, mesclar trechos de várias linhas em uma só e colar listas `- item` em Markdown em qualquer editor." },
+    ],
+    tableHead: { feature: "Capacidade", tinyMemo: "Tiny Memo", cloudClipper: "Web Clippers na nuvem", vaultClipper: "Web Clippers de cofre" },
+    rows: [
+      { f: "Foco principal", tinyMemo: "Trechos curtos em uma fila Markdown", cloudClipper: "Páginas inteiras, favoritos e mídia rica", vaultClipper: "Artigos completos em arquivos Markdown locais" },
+      { f: "Exigência de conta", tinyMemo: "Zero contas exigidas", cloudClipper: "Login no workspace obrigatório", vaultClipper: "Requer configuração de cofre ou sincronização" },
+      { f: "Limpeza de múltiplas linhas", tinyMemo: "Mesclagem automática em uma linha (alternável)", cloudClipper: "Preserva os blocos originais da página", vaultClipper: "Preserva a estrutura completa de parágrafos" },
+      { f: "Fluxo de exportação", tinyMemo: "Copiar como Markdown ou Copiar e limpar em 1 clique", cloudClipper: "Salvo em banco de dados proprietário na nuvem", vaultClipper: "Gravado na pasta configurada do cofre Obsidian" },
+      { f: "TTS local opcional", tinyMemo: "Integração nativa para TTS em localhost:5020", cloudClipper: "Não incluído", vaultClipper: "Não incluído" },
+      { f: "Rastreamento e telemetria", tinyMemo: "Zero SDKs de análise de terceiros", cloudClipper: "Telemetria padrão do serviço na nuvem", vaultClipper: "Depende do aplicativo host e plugins" },
+    ],
+    faq: [
+      {
+        q: "O Tiny Memo substitui um Web Clipper para arquivar páginas inteiras?",
+        a: "Não. O Tiny Memo salva intencionalmente apenas os trechos de texto selecionados em uma lista Markdown simples. Para capturas completas de HTML ou arquivamento de imagens, combine-o com um clipper dedicado.",
+      },
+      {
+        q: "Para onde vão os trechos em Markdown copiados?",
+        a: "Clicar em Copiar como Markdown ou Copiar e limpar coloca as linhas `- trecho` diretamente na área de transferência para colar no Obsidian, Notion, Apple Notas, GitHub ou qualquer editor de texto puro.",
+      },
+    ],
+  },
+  ru: {
+    title: "Tiny Memo против полноценных веб-клипперов",
+    description: "Объективное сравнение Tiny Memo с клипперами целых страниц вроде Notion, Evernote и Obsidian Web Clipper: скорость сбора фрагментов, учётные записи, локальное хранение и экспорт в Markdown.",
+    lede: "Полноценные веб-клипперы отлично подходят для архивирования целых статей с изображениями в облако или локальное хранилище. Tiny Memo намеренно решает более узкую задачу: быстрый сбор коротких цитат во временный список Markdown.",
+    whoHead: "Какой инструмент подойдёт вам",
+    whoList: [
+      { who: "Выбирайте полноценный веб-клиппер (Notion / Evernote / Obsidian)", fit: "если нужно сохранять целые статьи, сложную HTML-разметку, закладки и метаданные в структурированную базу или хранилище." },
+      { who: "Выбирайте Tiny Memo", fit: "если хочется быстро собирать короткие цитаты с разных вкладок без авторизации, объединять многострочные фрагменты в одну строку и вставлять список `- пункт` в любой редактор." },
+    ],
+    tableHead: { feature: "Параметр", tinyMemo: "Tiny Memo", cloudClipper: "Облачные клипперы", vaultClipper: "Клипперы для хранилищ" },
+    rows: [
+      { f: "Основная задача", tinyMemo: "Короткие текстовые фрагменты в очереди Markdown", cloudClipper: "Целые страницы, закладки и медиафайлы", vaultClipper: "Полные статьи в виде локальных Markdown-файлов" },
+      { f: "Учётная запись", tinyMemo: "Не требуется", cloudClipper: "Нужен вход в облачный аккаунт", vaultClipper: "Нужна настройка хранилища или синхронизации" },
+      { f: "Обработка переносов строк", tinyMemo: "Автообъединение в одну строку (отключаемо)", cloudClipper: "Сохраняет исходные блоки страницы", vaultClipper: "Сохраняет полную структуру абзацев" },
+      { f: "Экспорт", tinyMemo: "Копировать как Markdown или Копировать и очистить в 1 клик", cloudClipper: "Сохранение в закрытую облачную базу", vaultClipper: "Запись в указанную папку хранилища" },
+      { f: "Локальный TTS", tinyMemo: "Встроенное подключение к localhost:5020 (опционально)", cloudClipper: "Отсутствует", vaultClipper: "Отсутствует" },
+      { f: "Аналитика и трекинг", tinyMemo: "Ноль сторонних SDK отслеживания", cloudClipper: "Стандартная телеметрия облачного сервиса", vaultClipper: "Зависит от основного приложения и плагинов" },
+    ],
+    faq: [
+      {
+        q: "Может ли Tiny Memo заменить веб-клиппер для сохранения целых страниц?",
+        a: "Нет. Tiny Memo намеренно сохраняет только выделенные текстовые фрагменты в плоский список Markdown. Для полных HTML-снимков и архивов изображений используйте специализированный клиппер.",
+      },
+      {
+        q: "Куда можно вставить скопированный Markdown?",
+        a: "Строки формата `- заметка` попадают прямо в буфер обмена — их можно сразу вставить в Obsidian, Notion, Apple Notes, GitHub или любой текстовый редактор.",
       },
     ],
   },
