@@ -13,6 +13,9 @@ importScripts(
   "i18n.js",
 );
 
+importScripts("memo-storage.js");
+const memoStorage = createTinyMemoStorage(chrome.storage.local);
+
 const CONTEXT_MENU_ID = "addSelectionToMemo";
 
 async function getTranslator() {
@@ -59,11 +62,7 @@ async function saveNote(text) {
   if (!noteToSave) return null;
 
   try {
-    const data = await chrome.storage.local.get(["memoNotes"]);
-    const notes = data.memoNotes || [];
-    notes.push(noteToSave);
-    await chrome.storage.local.set({ memoNotes: notes });
-    return notes.length;
+    return await memoStorage.appendNote(noteToSave);
   } catch (error) {
     console.error("[Tiny Memo] Error saving note:", error);
     return null;
@@ -116,13 +115,10 @@ async function getAvailableVoices() {
   }
 }
 
-async function performCopyAndClear() {
+async function performCopyAndClear(copied, revision) {
   const t = await getTranslator();
   try {
-    const data = await chrome.storage.local.get(["memoNotes"]);
-    const notes = data.memoNotes || [];
-    if (notes.length > 0) {
-      await chrome.storage.local.set({ memoNotes: [] });
+    if (await memoStorage.clearCopiedNotes(copied, revision)) {
       return { success: true, message: t("background.notesCleared") };
     }
     return { success: false, message: t("background.noNotesToClear") };
@@ -206,6 +202,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     (async () => {
       const tabId = sender.tab?.id;
       const newCount = await saveNote(message.text);
+      sendResponse({ success: newCount !== null });
       if (newCount !== null && tabId) {
         try {
           const strings = await buildNotificationStrings(newCount);
@@ -223,9 +220,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.type === "COPY_AND_CLEAR_REQUEST") {
     (async () => {
-      const result = await performCopyAndClear();
+      const result = await performCopyAndClear(message.notes, message.revision);
       sendResponse(result);
     })();
+    return true;
+  }
+  if (message.type === "CHANGE_SITE_CONFIG" && sender.url === chrome.runtime.getURL("popup.html")) {
+    memoStorage.changeSiteConfig(message.action, message.config).then(sendResponse, () => sendResponse({ success: false }));
     return true;
   }
   if (message.type === "TTS_REQUEST") {
@@ -329,7 +330,7 @@ function showTinyMemoNotification(noteCount, strings) {
 
   button.onclick = () => {
     try {
-      chrome.storage.local.get(["memoNotes"], async (result) => {
+      chrome.storage.local.get(["memoNotes", "memoNotesClearRevision"], async (result) => {
         if (chrome.runtime.lastError) {
           message.textContent = copy.fetchNotesError || "Error";
           return;
@@ -339,7 +340,7 @@ function showTinyMemoNotification(noteCount, strings) {
           const markdownNotes = notes.map((note) => `- ${note}`).join("\n");
           try {
             await navigator.clipboard.writeText(markdownNotes);
-            chrome.runtime.sendMessage({ type: "COPY_AND_CLEAR_REQUEST" }, (response) => {
+            chrome.runtime.sendMessage({ type: "COPY_AND_CLEAR_REQUEST", notes, revision: result.memoNotesClearRevision ?? 0 }, (response) => {
               if (chrome.runtime.lastError) {
                 message.textContent = copy.clearFailedComm || "Error";
               } else if (response && response.success) {
