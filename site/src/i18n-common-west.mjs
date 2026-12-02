@@ -1,7 +1,6 @@
 export const COMMON_WEST = {
   de: {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown-Textsammler",
+    brandName: "Tiny Memo", brandSub: "Markdown-Textsammler",
     navLabel: "Hauptnavigation",
     langSwitchLabel: "Sprache wählen",
     themeToggleInit: "Darstellung wechseln",
@@ -35,8 +34,7 @@ export const COMMON_WEST = {
     },
   },
   fr: {
-    brandName: "Tiny Memo",
-    brandSub: "Collecteur d’extraits Markdown",
+    brandName: "Tiny Memo", brandSub: "Collecteur d’extraits Markdown",
     navLabel: "Navigation principale",
     langSwitchLabel: "Choisir la langue",
     themeToggleInit: "Changer de thème",

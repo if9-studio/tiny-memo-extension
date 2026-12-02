@@ -85,19 +85,16 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 h1, h2, h3, h4 { margin: 0; color: var(--ink); font-weight: 600; line-height: 1.25; }
 p { margin: 0; }
 code, pre, kbd { font-family: var(--font-mono); }
-
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-
 .wrap {
   width: 100%;
   max-width: var(--wrap);
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
 }
-
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -105,12 +102,10 @@ code, pre, kbd { font-family: var(--font-mono); }
   letter-spacing: 0.04em;
   color: var(--accent);
 }
-
 html[data-release-state="waitlist"] .when-live,
 [data-release-state="waitlist"] .when-live { display: none !important; }
 html[data-release-state="live"] .when-waitlist,
 [data-release-state="live"] .when-waitlist { display: none !important; }
-
 .btn-inline { display: inline-flex; align-items: center; gap: 7px; }
 html[data-theme="dark"] .only-light { display: none; }
 html[data-theme="light"] .only-dark { display: none; }

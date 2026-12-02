@@ -2,18 +2,13 @@
 (() => {
   if (globalThis.tinyMemoInlineInstalled) return;
   globalThis.tinyMemoInlineInstalled = true;
-  const i18n = globalThis.TinyMemoI18n;
-  const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
+  const i18n = globalThis.TinyMemoI18n, catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
   let activeLanguage = i18n ? i18n.resolveBrowserLanguage() : "en";
   let t = i18n ? i18n.createTranslator(activeLanguage, catalog) : (k) => k;
-  let autoTtsEnabled = false;
-  let hoverButtonsEnabled = false;
-  let isAutoTtsPlaying = false;
+  let autoTtsEnabled = false, hoverButtonsEnabled = false, isAutoTtsPlaying = false;
   let siteConfigs = [];
   const changedDuringLoad = new Set();
-  const ui = globalThis.createTinyMemoInlineControls({
-    t: (...args) => t(...args), handleMemoButtonClick, handleTtsButtonClick,
-  });
+  const ui = globalThis.createTinyMemoInlineControls({ t: (...args) => t(...args), handleMemoButtonClick, handleTtsButtonClick });
   async function refreshActiveLanguage() {
     if (!i18n) return;
     activeLanguage = await i18n.getActiveLanguage();

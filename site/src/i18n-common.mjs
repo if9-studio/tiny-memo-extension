@@ -2,8 +2,7 @@ import { COMMON_WEST } from "./i18n-common-west.mjs";
 // Shared 10-language UI, navigation, promo, and footer copy for Tiny Memo website.
 export const COMMON = {
   en: {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown snippet collector",
+    brandName: "Tiny Memo", brandSub: "Markdown snippet collector",
     navLabel: "Main navigation",
     langSwitchLabel: "Select language",
     themeToggleInit: "Switch theme",
@@ -37,8 +36,7 @@ export const COMMON = {
     },
   },
   ja: {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown 抜粋メモ拡張",
+    brandName: "Tiny Memo", brandSub: "Markdown 抜粋メモ拡張",
     navLabel: "メインナビゲーション",
     langSwitchLabel: "言語を切り替え",
     themeToggleInit: "表示モード切替",
@@ -72,8 +70,7 @@ export const COMMON = {
     },
   },
   "zh-CN": {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown 片段收集扩展",
+    brandName: "Tiny Memo", brandSub: "Markdown 片段收集扩展",
     navLabel: "主导航",
     langSwitchLabel: "切换语言",
     themeToggleInit: "切换明暗",
@@ -107,8 +104,7 @@ export const COMMON = {
     },
   },
   "zh-TW": {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown 片段收集擴充功能",
+    brandName: "Tiny Memo", brandSub: "Markdown 片段收集擴充功能",
     navLabel: "主導覽",
     langSwitchLabel: "切換語言",
     themeToggleInit: "切換明暗",
@@ -142,8 +138,7 @@ export const COMMON = {
     },
   },
   ko: {
-    brandName: "Tiny Memo",
-    brandSub: "Markdown 스니펫 수집기",
+    brandName: "Tiny Memo", brandSub: "Markdown 스니펫 수집기",
     navLabel: "주요 탐색",
     langSwitchLabel: "언어 선택",
     themeToggleInit: "테마 전환",

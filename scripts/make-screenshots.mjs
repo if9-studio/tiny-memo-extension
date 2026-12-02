@@ -16,8 +16,7 @@ import { loadPlaywright, assertCleanDom, capturePng } from "./screenshots/verify
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const __dirname = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.resolve(__dirname, "..");
 const FIXTURES_PATH = path.join(ROOT, "demo", "fixtures.json");
 const OUT_ROOT = path.join(ROOT, "site", "public", "screenshots");
 const ICON_PATH = path.join(ROOT, "icons", "icon48.png");
@@ -52,15 +51,12 @@ async function main() {
     for (const locale of LANGS) {
       const loc = fixtures.locales[locale];
       servers.setVoiceLocale(locale);
-
       for (const theme of THEMES) {
         const outDir = path.join(OUT_ROOT, locale, theme);
         await fsp.mkdir(outDir, { recursive: true });
-
         for (const sceneKey of SCENE_KEYS) {
           const scene = loc.scenes[sceneKey];
           const popupCfg = scene.popup;
-
           // Seed extension storage cleanly for the scene
           const extSeedPage = await context.newPage();
           await extSeedPage.goto(popupUrl);
@@ -86,7 +82,6 @@ async function main() {
               ttsVoice: popupCfg.ttsVoice,
             }
           );
-
           // 1. Render workspace page with real content script (inline_button_handler.js)
           servers.setHtml(renderWorkspaceHtml({ locale, theme, sceneKey, fixtures, iconDataUri }));
           await workspacePage.goto(servers.articleUrl, { waitUntil: "networkidle" });
