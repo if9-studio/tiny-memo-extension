@@ -126,11 +126,11 @@ test("2. _locales/*/messages.json and i18n-catalog.js are 100% synced with Local
     assert.deepEqual(actual, expected, `_locales/${chromeDir}/messages.json out of sync with Locales/${locale}.json`);
   }
 
-  const scripts = [...SUPPORTED_LOCALES.map(catalogFile), "i18n.js"];
+  const scripts = [...SUPPORTED_LOCALES.map(catalogFile), "i18n-visuals.js", "i18n.js"];
   const manifest = JSON.parse(await readFile(path.join(ROOT, "manifest.json"), "utf8"));
-  assert.deepEqual(manifest.content_scripts[0].js, [...scripts, "inline-controls.js", "inline_button_handler.js"]);
+  assert.deepEqual(manifest.content_scripts[0].js, [...scripts, "inline-elements.js", "inline-controls.js", "inline-hover.js", "inline_button_handler.js"]);
   const popup = await readFile(path.join(ROOT, manifest.action.default_popup), "utf8");
-  assert.deepEqual([...popup.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), [...scripts, "popup-sections.js", "popup-settings.js", "popup.js"]);
+  assert.deepEqual([...popup.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), [...scripts, "popup-sections.js", "popup-sites.js", "popup-settings.js", "popup.js"]);
   const background = await readFile(path.join(ROOT, manifest.background.service_worker), "utf8");
   const imports = background.match(/importScripts\(([^)]*)\)/)[1];
   assert.deepEqual([...imports.matchAll(/"([^"]+)"/g)].map(m => m[1]), scripts);
@@ -216,7 +216,7 @@ test("3. Extension source files have zero hardcoded Han characters, zero forbidd
   assert.ok(!popupJs.includes("languageSelect"), "popup.js must not reference removed languageSelect");
   assert.ok(!popupJs.includes("navigator.languages"), "popup.js must not dynamically reorder languages");
 
-  const i18nJs = await readFile(path.join(ROOT, "i18n.js"), "utf8");
+  const i18nJs = await readFile(path.join(ROOT, "i18n-visuals.js"), "utf8");
   for (const fn of ["globeSvg", "settingsSvg", "hashSvg", "pencilSvg", "trash2Svg", "arrowUpRightSvg", "if9WordSvg"]) {
     assert.ok(i18nJs.includes(`function ${fn}`), `Missing ${fn} in i18n.js`);
   }
@@ -240,6 +240,7 @@ test("4. Runtime i18n engine handles 10-language fixed order, locale normalizati
     navigator: { languages: ["ar-SA", "th-TH"], language: "ar-SA" },
   });
   vm.runInNewContext(catalogSrc, ctx);
+  vm.runInNewContext(await readFile(path.join(ROOT, "i18n-visuals.js"), "utf8"), ctx);
   vm.runInNewContext(i18nSrc, ctx);
 
   const api = ctx.TinyMemoI18n;

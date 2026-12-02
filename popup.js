@@ -2,7 +2,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const i18n = globalThis.TinyMemoI18n;
   const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
-
   const languageMenu = document.getElementById("languageMenu");
   const languageMenuTrigger = document.getElementById("languageMenuTrigger");
   const languageMenuList = document.getElementById("languageMenuList");
