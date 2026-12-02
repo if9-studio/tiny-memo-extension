@@ -47,6 +47,7 @@
         "catalog/zh-CN.js",
         "catalog/zh-TW.js",
         "i18n.js",
+        "inline-controls.js",
         "inline_button_handler.js"
       ],
       "run_at": "document_idle",
