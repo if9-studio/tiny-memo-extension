@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
-const workspaceCss = readFileSync(new URL("./workspace.css", import.meta.url), "utf8");
+const workspaceCss = ["workspace.css", "workspace-ledger.css", "workspace-composer.css"]
+  .map(file => readFileSync(new URL(`./${file}`, import.meta.url), "utf8")).join("\n");
 
 function escapeHtml(str) {
   return String(str ?? "").replace(/[&<>"']/g, (ch) => ({

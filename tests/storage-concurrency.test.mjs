@@ -95,11 +95,36 @@ test('background reports a quota failure to the capture caller and page', async 
   const context = { chrome, console, importScripts() {}, showTinyMemoSaveError() {},
     TinyMemoI18n: { getActiveLanguage: async () => 'en', createTranslator: () => key => key },
   };
-  runInNewContext(source + '\n' + background, context);
+  const messages = await readFile(new URL('../background-messages.js', import.meta.url), 'utf8');
+  runInNewContext(source + '\n' + messages + '\n' + background, context);
   const response = await new Promise(resolve => listeners.message({ type: 'SELECTION_FROM_CONTENT_SCRIPT', text: 'hello' }, { tab: { id: 7 } }, resolve));
   assert.equal(response.success, false);
   assert.equal(response.error, 'background.storageFull');
   await delay(0);
   assert.equal(notices[0].target.tabId, 7);
   assert.equal(notices[0].args[0], 'background.storageFull');
+});
+
+test('invalid stored lists fail safely without overwriting corrupted data', async () => {
+  const { state, notes } = storageFixture({ memoNotes: '{invalid JSON', siteConfigs: {} });
+  await assert.rejects(notes.appendNote('new'), /Invalid memoNotes/);
+  await assert.rejects(notes.clearCopiedNotes(['old'], 0), /Invalid memoNotes/);
+  await assert.rejects(notes.changeSiteConfig('add', { domain: 'a', selector: 'p' }), /Invalid siteConfigs/);
+  assert.equal(state.memoNotes, '{invalid JSON');
+  assert.deepEqual(state.siteConfigs, {});
+  state.memoNotes = [];
+  assert.equal(await notes.appendNote('retry'), 1);
+});
+
+test('popup falls back safely when stored notes are malformed', async () => {
+  const popupSource = await readFile(new URL('../popup-sections.js', import.meta.url), 'utf8');
+  const elements = Object.fromEntries(['notesDisplay', 'notesCountBadge', 'copyMarkdownBtn', 'clearNotesBtn'].map(id => [id, {
+    value: 'stale', textContent: '', addEventListener() {},
+  }]));
+  const statuses = [];
+  const context = { document: { getElementById: id => elements[id] }, chrome: { storage: { local: { get: async () => ({ memoNotes: '{broken' }) } } }, console: { error() {} } };
+  const create = runInNewContext(popupSource + '\ncreateTinyMemoPopupNotes;', context);
+  await create({ t: key => key, showStatus: (...args) => statuses.push(args) }).loadNotes();
+  assert.equal(elements.notesDisplay.value, '');
+  assert.deepEqual(statuses, [['popup.loadNotesError', 'error']]);
 });

@@ -1,17 +1,16 @@
 // Loaded before the delegated content-script handlers in the extension's isolated world.
 (() => {
   globalThis.createTinyMemoInlineControls = function ({ t, handleMemoButtonClick, handleTtsButtonClick }) {
+    const { createSelectionButton, createHoverIcon, showTtsErrorNotification } = globalThis.TinyMemoInlineElements;
     let memoButton = null;
     let ttsButton = null;
     let hoverMemoIcon = null;
     let hoverTtsIcon = null;
-
     const SELECTION_BUTTON_ID = "tiny-memo-selection-button";
     const SELECTION_TTS_BUTTON_ID = "tiny-memo-selection-tts-button";
     const HOVER_MEMO_ICON_ID = "tiny-memo-hover-memo-icon";
     const HOVER_TTS_ICON_ID = "tiny-memo-hover-tts-icon";
     const HOVER_CONTAINER_CLASS = "tiny-memo-hover-container";
-
     const ADD_NOTE_ICON_SVG = `
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -19,19 +18,15 @@
         <line x1="12" y1="18" x2="12" y2="12"></line>
         <line x1="9" y1="15" x2="15" y2="15"></line>
       </svg>`;
-
     const PLAY_TTS_ICON_SVG = `
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0e0e0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
       </svg>`;
-
-
     let lastHoveredElement = null;
     let previousPosition = null;
     let hideHoverIconsTimeout = null;
     let iconsContainer = null;
-
     function applyInlineTranslations() {
       if (memoButton) {
         memoButton.textContent = t("inline.addToMemo");
@@ -49,31 +44,6 @@
         hoverTtsIcon.title = t("inline.playVoice");
         hoverTtsIcon.setAttribute("aria-label", t("inline.playVoice"));
       }
-    }
-
-    function createSelectionButton(id, text, borderColor) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.id = id;
-      button.textContent = text;
-      button.setAttribute("aria-label", text);
-      Object.assign(button.style, {
-        position: "absolute",
-        zIndex: "2147483646",
-        backgroundColor: "#282c34",
-        color: "white",
-        border: `1px solid ${borderColor}`,
-        borderRadius: "4px",
-        padding: "5px 8px",
-        fontSize: "12px",
-        fontWeight: "500",
-        cursor: "pointer",
-        boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-        display: "none",
-        whiteSpace: "nowrap",
-      });
-      document.body.appendChild(button);
-      return button;
     }
 
     function createIconsContainer() {
@@ -108,26 +78,6 @@
 
       iconsContainer = container;
       return container;
-    }
-
-    function createHoverIcon(id, svgIcon, label) {
-      const iconSpan = document.createElement("span");
-      iconSpan.id = id;
-      iconSpan.innerHTML = svgIcon;
-      iconSpan.title = label;
-      iconSpan.setAttribute("role", "button");
-      iconSpan.setAttribute("aria-label", label);
-      iconSpan.dataset.tinyMemoIcon = "true";
-      Object.assign(iconSpan.style, {
-        cursor: "pointer",
-        marginLeft: "4px",
-        marginRight: "4px",
-        verticalAlign: "middle",
-        display: "inline-block",
-        lineHeight: "1",
-        padding: "2px",
-      });
-      return iconSpan;
     }
 
     function getSelectionMemoButton() {
@@ -227,62 +177,6 @@
           target.closest?.(`.${HOVER_CONTAINER_CLASS}`) ||
           target === memoButton || target === ttsButton
       );
-    }
-
-    function showTtsErrorNotification(errorMessage) {
-      const existingNotification = document.getElementById("tiny-memo-tts-error");
-      if (existingNotification) existingNotification.remove();
-
-      const notification = document.createElement("div");
-      notification.id = "tiny-memo-tts-error";
-      Object.assign(notification.style, {
-        position: "fixed",
-        top: "20px",
-        right: "20px",
-        backgroundColor: "rgba(220, 53, 69, 0.9)",
-        color: "#FFFFFF",
-        padding: "12px 16px",
-        borderRadius: "6px",
-        zIndex: "2147483647",
-        fontFamily: "sans-serif",
-        fontSize: "14px",
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        boxShadow: "0 3px 10px rgba(0,0,0,0.3)",
-        opacity: "0",
-        transition: "opacity 0.3s ease-in-out",
-        maxWidth: "300px",
-      });
-
-      const message = document.createElement("span");
-      message.textContent = errorMessage;
-      notification.appendChild(message);
-      document.body.appendChild(notification);
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          notification.style.opacity = "1";
-        });
-      });
-
-      const timeoutId = setTimeout(() => {
-        notification.style.opacity = "0";
-        setTimeout(() => {
-          if (notification.parentNode) notification.parentNode.removeChild(notification);
-        }, 300);
-      }, 3000);
-
-      notification.onmouseenter = () => clearTimeout(timeoutId);
-      notification.onmouseleave = () => {
-        setTimeout(() => {
-          notification.style.opacity = "0";
-          setTimeout(() => {
-            if (notification.parentNode) notification.parentNode.removeChild(notification);
-          }, 300);
-        }, 1500);
-      };
     }
 
     return {

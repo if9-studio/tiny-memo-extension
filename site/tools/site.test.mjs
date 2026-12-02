@@ -231,7 +231,9 @@ test("sitemap.xml, robots.txt, llms.txt, _redirects, and site.js syntax are vali
   assert.ok(!js.includes("TIMEZONE_LOCALE_HINTS"), "site.js must not reorder locales by timezone");
   assert.ok(!js.includes("navigator.languages"), "site.js must not reorder locales by navigator.languages");
   assert.ok(!js.includes("timeZone"), "site.js must not read Intl timeZone for locale ordering");
-  assert.ok(js.includes('"pt-BR"') && js.includes("ru:"), "site.js must include pt-BR and ru copy");
+  const text = await readFile(path.join(DIST_DIR, "assets/site-text.js"), "utf8");
+  new vm.Script(text, { filename: "site-text.js" });
+  assert.ok(text.includes('"pt-BR"') && text.includes("ru:"), "site translations must include pt-BR and ru copy");
 
   const redirects = await readFile(path.join(DIST_DIR, "_redirects"), "utf8");
   assert.ok(redirects.includes("/pt /pt-br/ 301"), "_redirects must redirect /pt to /pt-br/");

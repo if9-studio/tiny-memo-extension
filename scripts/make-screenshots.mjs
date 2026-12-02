@@ -5,12 +5,14 @@
  * Chromium and pairing localized fictional reading workspaces with real inline
  * selection/hover controls (inline_button_handler.js) and real popup.html UI.
  */
-import { execFileSync } from "node:child_process";
 import fsp from "node:fs/promises";
 import { renderWorkspaceHtml } from "./screenshots/workspace.mjs";
-import { buildPopupThemeCss, renderCompositorHtml } from "./screenshots/compositor.mjs";
+import { buildPopupThemeCss } from "./screenshots/compositor.mjs";
+import { LANGS, THEMES, SCENE_KEYS } from "./screenshots/scenes.mjs";
+import { checkVariants } from "./screenshots/check-variants.mjs";
+import { saveScreenshot } from "./screenshots/save.mjs";
 import { startLocalServers } from "./screenshots/servers.mjs";
-import { loadPlaywright, parseWebpDimensions, sha256, assertCleanDom, capturePng } from "./screenshots/verify.mjs";
+import { loadPlaywright, assertCleanDom, capturePng } from "./screenshots/verify.mjs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,15 +21,6 @@ const ROOT = path.resolve(__dirname, "..");
 const FIXTURES_PATH = path.join(ROOT, "demo", "fixtures.json");
 const OUT_ROOT = path.join(ROOT, "site", "public", "screenshots");
 const ICON_PATH = path.join(ROOT, "icons", "icon48.png");
-const LANGS = ["en", "zh-CN"];
-const THEMES = ["light", "dark"];
-const SCENE_KEYS = [
-  "01-inline-selection-capture",
-  "02-popup-memo-stream",
-  "03-instant-search-tag-filter",
-  "04-quick-note-composer",
-  "05-markdown-export-locale",
-];
 async function main() {
   const fixtures = JSON.parse(await fsp.readFile(FIXTURES_PATH, "utf8"));
   const iconDataUri = `data:image/png;base64,${(await fsp.readFile(ICON_PATH)).toString("base64")}`;
@@ -37,7 +30,6 @@ async function main() {
   const tempWorkDir = await fsp.mkdtemp(path.join(os.tmpdir(), "tiny-memo-png-"));
   let context;
   const manifestCheck = new Map();
-
   try {
     context = await chromium.launchPersistentContext(userDataDir, {
       channel: "chromium",
@@ -51,15 +43,12 @@ async function main() {
       ],
     });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-
     let [sw] = context.serviceWorkers();
     if (!sw) sw = await context.waitForEvent("serviceworker", { timeout: 10000 });
     const extId = new URL(sw.url()).host;
-
     const popupUrl = `chrome-extension://${extId}/popup.html`;
     const workspacePage = await context.newPage();
     const compositorPage = await context.newPage();
-
     for (const locale of LANGS) {
       const loc = fixtures.locales[locale];
       servers.setVoiceLocale(locale);
@@ -184,49 +173,12 @@ async function main() {
           const popupPngBuffer = await capturePng(extSeedPage);
           await extSeedPage.close();
 
-          // 3. Composite workspace + real popup popover into 2880x1800 PNG -> WebP
-          const bgDataUri = `data:image/png;base64,${bgPngBuffer.toString("base64")}`;
-          const popupDataUri = `data:image/png;base64,${popupPngBuffer.toString("base64")}`;
-          await compositorPage.setContent(renderCompositorHtml({ bgDataUri, popupDataUri, theme }), {
-            waitUntil: "load",
-          });
-          await compositorPage.waitForTimeout(80);
-
-          const rawPngPath = path.join(tempWorkDir, `${locale}-${theme}-${sceneKey}.png`);
-          const outWebpPath = path.join(outDir, `${sceneKey}.webp`);
-          await capturePng(compositorPage, rawPngPath);
-          execFileSync("cwebp", ["-quiet", "-q", "90", rawPngPath, "-o", outWebpPath]);
-
-          const webpBuf = await fsp.readFile(outWebpPath);
-          const dims = parseWebpDimensions(webpBuf);
-          if (dims.width !== 2880 || dims.height !== 1800) {
-            throw new Error(`Invalid dimensions ${dims.width}x${dims.height} for ${outWebpPath}`);
-          }
-          if (webpBuf.length === 0 || webpBuf.length >= 5 * 1024 * 1024) {
-            throw new Error(`Invalid file size ${webpBuf.length} for ${outWebpPath}`);
-          }
-          manifestCheck.set(`${locale}/${theme}/${sceneKey}`, {
-            path: outWebpPath,
-            bytes: webpBuf.length,
-            sha256: sha256(webpBuf),
-          });
-          console.log(`Generated ${locale}/${theme}/${sceneKey}.webp (${dims.width}x${dims.height}, ${webpBuf.length} B)`);
+          await saveScreenshot({ bgPngBuffer, popupPngBuffer, theme, compositorPage, tempWorkDir, outDir, locale, sceneKey, manifestCheck });
         }
       }
     }
 
-    // Cross-variant uniqueness assertions
-    for (const sceneKey of SCENE_KEYS) {
-      const enLight = manifestCheck.get(`en/light/${sceneKey}`);
-      const enDark = manifestCheck.get(`en/dark/${sceneKey}`);
-      const zhLight = manifestCheck.get(`zh-CN/light/${sceneKey}`);
-      const zhDark = manifestCheck.get(`zh-CN/dark/${sceneKey}`);
-      if (enLight.sha256 === enDark.sha256) throw new Error(`light/dark identical for en/${sceneKey}`);
-      if (zhLight.sha256 === zhDark.sha256) throw new Error(`light/dark identical for zh-CN/${sceneKey}`);
-      if (enLight.sha256 === zhLight.sha256) throw new Error(`en/zh-CN identical for light/${sceneKey}`);
-      if (enDark.sha256 === zhDark.sha256) throw new Error(`en/zh-CN identical for dark/${sceneKey}`);
-    }
-    console.log(`All ${manifestCheck.size} screenshots verified at 2880x1800 WebP.`);
+    checkVariants(manifestCheck, SCENE_KEYS);
   } finally {
     if (context) await context.close();
     await servers.close();

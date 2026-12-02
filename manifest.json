@@ -46,8 +46,11 @@
         "catalog/ko.js",
         "catalog/zh-CN.js",
         "catalog/zh-TW.js",
+        "i18n-visuals.js",
         "i18n.js",
+        "inline-elements.js",
         "inline-controls.js",
+        "inline-hover.js",
         "inline_button_handler.js"
       ],
       "run_at": "document_idle",

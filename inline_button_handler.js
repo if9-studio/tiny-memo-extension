@@ -6,7 +6,6 @@
   const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
   let activeLanguage = i18n ? i18n.resolveBrowserLanguage() : "en";
   let t = i18n ? i18n.createTranslator(activeLanguage, catalog) : (k) => k;
-
   let autoTtsEnabled = false;
   let hoverButtonsEnabled = false;
   let isAutoTtsPlaying = false;
@@ -14,24 +13,20 @@
   const ui = globalThis.createTinyMemoInlineControls({
     t: (...args) => t(...args), handleMemoButtonClick, handleTtsButtonClick,
   });
-
   async function refreshActiveLanguage() {
     if (!i18n) return;
     activeLanguage = await i18n.getActiveLanguage();
     t = i18n.createTranslator(activeLanguage, catalog);
     ui.applyInlineTranslations();
   }
-
   chrome.storage.local.get(["autoTtsSetting", "hoverButtonsSetting", "siteConfigs", "appLanguage"], async (result) => {
     autoTtsEnabled = result.autoTtsSetting === true;
     hoverButtonsEnabled = result.hoverButtonsSetting === true;
     siteConfigs = result.siteConfigs || [];
     await refreshActiveLanguage();
   });
-
   chrome.storage.onChanged.addListener(async (changes, namespace) => {
     if (namespace !== "local") return;
-
     if (changes.autoTtsSetting) {
       autoTtsEnabled = changes.autoTtsSetting.newValue === true;
     }
@@ -47,18 +42,15 @@
     }
     if (changes.appLanguage) await refreshActiveLanguage();
   });
-
   function handleMemoButtonClick(event, text, fromSelection) {
     event.stopPropagation();
     event.preventDefault();
-
     if (text) {
       try {
         if (!globalThis.chrome?.runtime) {
           ui.showTtsErrorNotification(t("inline.runtimeUnavailable"));
           return;
         }
-
         chrome.runtime.sendMessage({ type: "SELECTION_FROM_CONTENT_SCRIPT", text }, (response) => {
           if (chrome.runtime.lastError || (!response?.success && !response?.error)) {
             ui.showTtsErrorNotification(t("inline.addNoteFailed", { error: chrome.runtime.lastError?.message || response?.error || t("inline.ttsUnknownError") }));
@@ -68,18 +60,15 @@
         ui.showTtsErrorNotification(t("inline.addNoteError", { error: error.message }));
       }
     }
-
     if (fromSelection) {
       ui.hideSelectionButtons();
     } else {
       ui.hideHoverIcons();
     }
   }
-
   async function handleTtsButtonClick(event, text) {
     event.stopPropagation();
     event.preventDefault();
-
     if (text) {
       try {
         if (!globalThis.chrome?.runtime) {
@@ -179,47 +168,7 @@
     }, 150);
   });
 
-  function matchesConfiguredSelector(element) {
-    if (!siteConfigs || siteConfigs.length === 0) {
-      return true;
-    }
-
-    const currentDomain = window.location.hostname;
-    const matchingConfigs = siteConfigs.filter(
-      (config) => currentDomain === config.domain || currentDomain.endsWith(`.${config.domain}`) || config.domain === "*"
-    );
-
-    if (matchingConfigs.length === 0) {
-      return false;
-    }
-
-    for (const config of matchingConfigs) {
-      try {
-        if (config.selector === "*") return true;
-        if (element.matches(config.selector)) return true;
-        if (element.closest(config.selector)) return true;
-      } catch (error) {
-        console.error("[Tiny Memo] Invalid CSS selector:", config.selector, error);
-      }
-    }
-
-    return false;
-  }
-
-  const textTags = new Set(["P", "DIV", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "ARTICLE", "SECTION"]);
-  const interactiveSelector = "button, input, textarea, select, a[href], label, summary";
-
-  function findHoverableParent(element) {
-    if (!(element instanceof Element) || ui.isOwnControl(element) || element.closest(interactiveSelector)) return null;
-    for (let current = element; current && current !== document.body; current = current.parentElement) {
-      if (!textTags.has(current.tagName) && !(current.tagName === "SPAN" && siteConfigs.length)) continue;
-      if (current.isContentEditable || !current.offsetHeight || !current.offsetWidth) continue;
-      if (!current.innerText?.trim() || current.innerText.trim().length <= 10) continue;
-      if (window.getComputedStyle(current).visibility !== "visible") continue;
-      if (matchesConfiguredSelector(current)) return current;
-    }
-    return null;
-  }
+  const findHoverableParent = globalThis.createTinyMemoHoverMatcher(ui, () => siteConfigs);
 
   document.addEventListener("mouseover", (event) => {
     if (!hoverButtonsEnabled) return;

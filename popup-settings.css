@@ -1,0 +1,162 @@
+textarea#notesDisplay {
+  flex-grow: 1;
+  width: 100%;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: none;
+  min-height: 112px;
+}
+
+textarea#notesDisplay::placeholder {
+  color: var(--ink-3);
+}
+
+.settings {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.inline-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-3);
+  flex: none;
+}
+
+.settings label {
+  font-size: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.settings input[type="checkbox"] {
+  margin: 3px 0 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-group > label[for="ttsVoiceSelect"] {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+select#ttsVoiceSelect {
+  width: 100%;
+  padding: 6px 8px;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.site-config-section {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.site-config-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  user-select: none;
+}
+
+.site-config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.site-config-list {
+  max-height: 110px;
+  overflow-y: auto;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background-color: var(--surface);
+  padding: 4px 8px;
+}
+
+.site-config-empty {
+  color: var(--ink-3);
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.site-config-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-config-item:last-child {
+  border-bottom: none;
+}
+
+.site-config-text {
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.delete-rule-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: transparent;
+  border: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.delete-rule-btn:hover {
+  color: var(--danger);
+  background-color: rgb(255 255 255 / 0.06);
+}
+
