@@ -1,10 +1,5 @@
     :root {
-      --bg: #0c0e12;
-      --bg-chrome: #11141a;
-      --surface: #171b22;
-      --raised: #1f242e;
-      --code-bg: #101319;
-      --ink: #f2f4f7;
+      --bg: #0c0e12; --bg-chrome: #11141a; --surface: #171b22; --raised: #1f242e; --code-bg: #101319; --ink: #f2f4f7;
       --ink-2: #b9c0cc;
       --ink-3: #868e9c;
       --line: rgba(255, 255, 255, 0.1);

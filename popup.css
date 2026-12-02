@@ -126,29 +126,24 @@ body {
   background-color: rgba(255, 255, 255, 0.08);
   color: var(--ink);
 }
-
 .lang-option[aria-checked="true"] {
   background-color: rgba(255, 255, 255, 0.08);
   color: var(--ink);
   font-weight: 500;
 }
-
 .lang-check {
   flex: none;
   color: var(--ink);
   opacity: 0;
 }
-
 .lang-option[aria-checked="true"] .lang-check {
   opacity: 1;
 }
-
 .lang-separator-item {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
 .lang-separator {
   height: 1px;
   border: none;

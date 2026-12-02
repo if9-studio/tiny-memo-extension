@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
-
 const workspaceCss = ["workspace.css", "workspace-ledger.css", "workspace-composer.css"]
   .map(file => readFileSync(new URL(`./${file}`, import.meta.url), "utf8")).join("\n");
-
 function escapeHtml(str) {
   return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",
@@ -13,10 +11,7 @@ function escapeHtml(str) {
   })[ch]);
 }
 export function renderWorkspaceHtml({ locale, theme, sceneKey, fixtures, iconDataUri }) {
-  const loc = fixtures.locales[locale];
-  const scene = loc.scenes[sceneKey];
-  const ws = loc.workspace;
-  const noteCount = scene.notes.length;
+  const loc = fixtures.locales[locale]; const scene = loc.scenes[sceneKey]; const ws = loc.workspace; const noteCount = scene.notes.length;
   let bodyHtml = "";
   if (sceneKey === "01-inline-selection-capture") {
     bodyHtml = `

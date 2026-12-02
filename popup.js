@@ -58,7 +58,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     t = i18n.createTranslator(activeLanguage, catalog);
     document.documentElement.lang = activeLanguage;
     document.title = t("popup.title");
-
     appBrandName.textContent = t("common.appName");
     const langAria = t("common.languageAria");
     languageMenuTrigger.setAttribute("aria-label", langAria);
@@ -66,21 +65,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     languageMenuList.setAttribute("aria-label", langAria);
     const sysLabel = optLangSystem.querySelector(".lang-option-label");
     if (sysLabel) sysLabel.textContent = t("common.languageSystem");
-
     notesHeading.textContent = t("popup.notesHeading");
     notesDisplay.placeholder = t("popup.notesPlaceholder");
     notes.updateNotesCountBadge();
-
     settingsHeading.textContent = t("popup.settingsHeading");
     mergeMultilineLabel.textContent = t("popup.mergeMultiline");
     ttsVoiceLabel.textContent = t("popup.ttsVoiceLabel");
     autoTtsLabel.textContent = t("popup.autoTtsLabel");
     hoverButtonsLabel.textContent = t("popup.hoverButtonsLabel");
-
     siteConfigHeading.textContent = t("popup.siteConfigHeading");
     addSiteConfigBtn.textContent = t("popup.addSiteConfig");
     getCurrentSiteBtn.textContent = t("popup.getCurrentSite");
-
     copyMarkdownBtn.textContent = t("popup.copyMarkdown");
     clearNotesBtn.textContent = t("popup.copyAndClear");
     madeByIf9.innerHTML = i18n.renderBrandTextHtml(t("common.madeByIf9"));

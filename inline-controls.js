@@ -65,21 +65,17 @@
         lineHeight: "1",
         pointerEvents: "auto",
       });
-
       container.addEventListener("mouseenter", () => {
         clearTimeout(hideHoverIconsTimeout);
       });
-
       container.addEventListener("mouseleave", () => {
         if (lastHoveredElement) {
           scheduleHideHoverIcons();
         }
       });
-
       iconsContainer = container;
       return container;
     }
-
     function getSelectionMemoButton() {
       if (!memoButton?.isConnected) {
         memoButton = createSelectionButton(SELECTION_BUTTON_ID, t("inline.addToMemo"), "#4CAF50");
@@ -87,7 +83,6 @@
       }
       return memoButton;
     }
-
     function getSelectionTtsButton() {
       if (!ttsButton?.isConnected) {
         ttsButton = createSelectionButton(SELECTION_TTS_BUTTON_ID, t("inline.playVoice"), "#4285f4");

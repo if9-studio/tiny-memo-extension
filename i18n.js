@@ -87,14 +87,12 @@
     }
     return typeof cur === "string" ? cur : undefined;
   }
-
   function lookupMessage(catalog, language, key, params) {
     const lang = normalizeLocale(language) || EXT_DEFAULT_LANGUAGE;
     const dict = (catalog && catalog[lang]) || (catalog && catalog[EXT_DEFAULT_LANGUAGE]) || {};
     const fallback = (catalog && catalog[EXT_DEFAULT_LANGUAGE]) || {};
     const trySingular = Boolean(params && Number(params.count) === 1 && PLURAL_ONE_LANGUAGES.has(lang));
     const singularKey = `${key}One`;
-
     let raw;
     if (trySingular) {
       raw = getNestedValue(dict, singularKey);
@@ -111,7 +109,6 @@
     if (raw === undefined) return key;
     return formatMessage(raw, params);
   }
-
   function readQueryOverride() {
     try {
       if (typeof location !== "undefined" && location && typeof location.search === "string") {
@@ -127,12 +124,10 @@
     }
     return null;
   }
-
   async function getActiveLanguage(options) {
     const opts = options || {};
     const explicitOverride = normalizeLocale(opts.override || globalScope.__TINY_MEMO_LANGUAGE__);
     if (explicitOverride) return explicitOverride;
-
     const queryOverride = readQueryOverride();
     if (queryOverride) return queryOverride;
     try {
