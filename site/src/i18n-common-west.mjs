@@ -8,8 +8,7 @@ export const COMMON_WEST = {
     openMenu: "Menü umschalten",
     headerCtaLive: "Installieren",
     headerCtaWaitlist: "Benachrichtigen",
-    nav: {
-      overview: "Überblick",
+    nav: { overview: "Überblick",
       compare: "vs Web Clipper",
       release: "Status",
     },
@@ -44,8 +43,7 @@ export const COMMON_WEST = {
     openMenu: "Ouvrir le menu",
     headerCtaLive: "Installer",
     headerCtaWaitlist: "Être prévenu",
-    nav: {
-      overview: "Aperçu",
+    nav: { overview: "Aperçu",
       compare: "vs Web Clippers",
       release: "Sortie",
     },
@@ -80,8 +78,7 @@ export const COMMON_WEST = {
     openMenu: "Abrir menú",
     headerCtaLive: "Instalar",
     headerCtaWaitlist: "Avísame",
-    nav: {
-      overview: "Resumen",
+    nav: { overview: "Resumen",
       compare: "vs Web Clippers",
       release: "Estado",
     },
@@ -116,8 +113,7 @@ export const COMMON_WEST = {
     openMenu: "Abrir menu",
     headerCtaLive: "Instalar",
     headerCtaWaitlist: "Avise-me",
-    nav: {
-      overview: "Visão geral",
+    nav: { overview: "Visão geral",
       compare: "vs Web Clippers",
       release: "Lançamento",
     },
@@ -152,8 +148,7 @@ export const COMMON_WEST = {
     openMenu: "Открыть меню",
     headerCtaLive: "Установить",
     headerCtaWaitlist: "Уведомить меня",
-    nav: {
-      overview: "Обзор",
+    nav: { overview: "Обзор",
       compare: "vs Веб-клипперы",
       release: "Статус релиза",
     },

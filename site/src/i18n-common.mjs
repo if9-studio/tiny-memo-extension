@@ -10,8 +10,7 @@ export const COMMON = {
     openMenu: "Toggle menu",
     headerCtaLive: "Install",
     headerCtaWaitlist: "Get notified",
-    nav: {
-      overview: "Overview",
+    nav: { overview: "Overview",
       compare: "vs Web Clippers",
       release: "Release status",
     },
@@ -46,8 +45,7 @@ export const COMMON = {
     openMenu: "メニューを開く",
     headerCtaLive: "追加する",
     headerCtaWaitlist: "公開通知を受け取る",
-    nav: {
-      overview: "概要",
+    nav: { overview: "概要",
       compare: "Web クリッパー比較",
       release: "公開状況",
     },
@@ -82,8 +80,7 @@ export const COMMON = {
     openMenu: "展开菜单",
     headerCtaLive: "获取扩展",
     headerCtaWaitlist: "上线通知我",
-    nav: {
-      overview: "概览",
+    nav: { overview: "概览",
       compare: "对比网页剪藏",
       release: "发布状态",
     },
@@ -118,8 +115,7 @@ export const COMMON = {
     openMenu: "展開選單",
     headerCtaLive: "取得擴充功能",
     headerCtaWaitlist: "上線通知我",
-    nav: {
-      overview: "總覽",
+    nav: { overview: "總覽",
       compare: "對比網頁剪藏",
       release: "發佈狀態",
     },
@@ -154,8 +150,7 @@ export const COMMON = {
     openMenu: "메뉴 열기",
     headerCtaLive: "설치하기",
     headerCtaWaitlist: "출시 알림 받기",
-    nav: {
-      overview: "개요",
+    nav: { overview: "개요",
       compare: "웹 클리퍼 비교",
       release: "출시 상태",
     },

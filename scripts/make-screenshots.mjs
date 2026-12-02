@@ -91,7 +91,6 @@ async function main() {
           servers.setHtml(renderWorkspaceHtml({ locale, theme, sceneKey, fixtures, iconDataUri }));
           await workspacePage.goto(servers.articleUrl, { waitUntil: "networkidle" });
           await workspacePage.waitForTimeout(250);
-
           if (scene.selectedText) {
             await workspacePage.evaluate((targetText) => {
               const paragraphs = Array.from(document.querySelectorAll(".essay-body p"));
@@ -116,7 +115,6 @@ async function main() {
             }, scene.selectedText);
             await workspacePage.waitForTimeout(180);
           }
-
           if (sceneKey === "03-instant-search-tag-filter") {
             const targetPara = workspacePage.locator(`.result-card[data-card="${scene.hoverTargetIndex}"] .hover-target-p`);
             const box = await targetPara.boundingBox();
@@ -124,23 +122,19 @@ async function main() {
             await workspacePage.mouse.move(box.x + 24, box.y + 12);
             await workspacePage.waitForTimeout(220);
           }
-
           await assertCleanDom(workspacePage, locale, `${locale}/${theme}/${sceneKey} workspace`);
           const bgPngBuffer = await capturePng(workspacePage);
-
           // Restore real domain siteConfigs before capturing popup.html
           if (sceneKey === "03-instant-search-tag-filter") {
             await extSeedPage.evaluate(async (siteConfigs) => {
               await chrome.storage.local.set({ siteConfigs });
             }, loc.siteConfigs);
           }
-
           // 2. Render real extension popup.html at @2x with clean theme styling
           await extSeedPage.setViewportSize({ width: 420, height: 760 });
           await extSeedPage.goto(`${popupUrl}?lang=${encodeURIComponent(locale)}`, { waitUntil: "networkidle" });
           await extSeedPage.addStyleTag({ content: buildPopupThemeCss(theme) });
           await extSeedPage.waitForTimeout(220);
-
           if (popupCfg.openSiteRules) {
             await extSeedPage.evaluate(() => {
               const details = document.querySelector("#siteConfigSection details");
@@ -165,19 +159,16 @@ async function main() {
             }
           });
           await extSeedPage.waitForTimeout(120);
-
           await assertCleanDom(extSeedPage, locale, `${locale}/${theme}/${sceneKey} popup`);
           const popupHeight = await extSeedPage.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
           await extSeedPage.setViewportSize({ width: 420, height: Math.max(260, Math.min(820, popupHeight)) });
           await extSeedPage.waitForTimeout(100);
           const popupPngBuffer = await capturePng(extSeedPage);
           await extSeedPage.close();
-
           await saveScreenshot({ bgPngBuffer, popupPngBuffer, theme, compositorPage, tempWorkDir, outDir, locale, sceneKey, manifestCheck });
         }
       }
     }
-
     checkVariants(manifestCheck, SCENE_KEYS);
   } finally {
     if (context) await context.close();
@@ -186,5 +177,4 @@ async function main() {
     await fsp.rm(tempWorkDir, { recursive: true, force: true });
   }
 }
-
 await main();

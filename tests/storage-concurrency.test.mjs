@@ -128,3 +128,49 @@ test('popup falls back safely when stored notes are malformed', async () => {
   assert.equal(elements.notesDisplay.value, '');
   assert.deepEqual(statuses, [['popup.loadNotesError', 'error']]);
 });
+
+test('later popup refresh wins when storage reads resolve out of order', async () => {
+  const popupSource = await readFile(new URL('../popup-sections.js', import.meta.url), 'utf8');
+  const elements = Object.fromEntries(['notesDisplay', 'notesCountBadge', 'copyMarkdownBtn', 'clearNotesBtn'].map(id => [id, { addEventListener() {} }]));
+  const reads = [];
+  const context = { document: { getElementById: id => elements[id] }, chrome: { storage: { local: { get: () => new Promise(resolve => reads.push(resolve)) } } }, console };
+  const create = runInNewContext(popupSource + '\ncreateTinyMemoPopupNotes;', context);
+  const notes = create({ t: key => key, showStatus() {} });
+  const old = notes.loadNotes();
+  const fresh = notes.loadNotes();
+  reads[1]({ memoNotes: ['new'] });
+  await fresh;
+  reads[0]({ memoNotes: ['old'] });
+  await old;
+  assert.equal(elements.notesDisplay.value, 'new');
+});
+
+test('site rule change event wins over an earlier pending load', async () => {
+  const source = await readFile(new URL('../popup-sites.js', import.meta.url), 'utf8');
+  const elements = {};
+  const element = () => ({ children: [], addEventListener() {}, appendChild(child) { this.children.push(child); }, setAttribute() {}, set innerHTML(value) { this.children = []; } });
+  const document = { getElementById: id => elements[id] ||= element(), createElement: element };
+  let finish;
+  const chrome = { storage: { local: { get: () => new Promise(resolve => { finish = resolve; }) } } };
+  const create = runInNewContext(source + '\ncreateTinyMemoPopupSites;', { document, chrome, console });
+  const sites = create({ t: key => key, showStatus() {}, i18n: { trash2Svg: () => '' } });
+  const pending = sites.loadSiteConfigs();
+  sites.renderSiteConfigs([{ domain: 'new.example', selector: 'p' }]);
+  finish({ siteConfigs: [{ domain: 'old.example', selector: 'p' }] });
+  await pending;
+  assert.equal(elements.siteConfigList.children[0].children[0].textContent, 'new.example → p');
+});
+
+test('shortcut ignores editing fields while capturing ordinary page selections', async () => {
+  const source = await readFile(new URL('../content_script.js', import.meta.url), 'utf8');
+  const messages = [];
+  const context = { document: { activeElement: { tagName: 'TEXTAREA' } }, window: { getSelection: () => 'selection' }, chrome: { runtime: { sendMessage: message => messages.push(message) } } };
+  runInNewContext(source, context);
+  assert.equal(messages.length, 0);
+  context.document.activeElement = { tagName: 'DIV', isContentEditable: true };
+  runInNewContext(source, context);
+  assert.equal(messages.length, 0);
+  context.document.activeElement = { tagName: 'BODY' };
+  runInNewContext(source, context);
+  assert.equal(messages[0].text, 'selection');
+});

@@ -12,15 +12,12 @@ function escapeHtml(str) {
     "'": "&#39;",
   })[ch]);
 }
-
 export function renderWorkspaceHtml({ locale, theme, sceneKey, fixtures, iconDataUri }) {
   const loc = fixtures.locales[locale];
   const scene = loc.scenes[sceneKey];
   const ws = loc.workspace;
   const noteCount = scene.notes.length;
-
   let bodyHtml = "";
-
   if (sceneKey === "01-inline-selection-capture") {
     bodyHtml = `
       <article class="reading-card">
@@ -150,7 +147,6 @@ export function renderWorkspaceHtml({ locale, theme, sceneKey, fixtures, iconDat
       </section>
     `;
   }
-
   return `<!doctype html>
 <html lang="${escapeHtml(locale)}" data-theme="${escapeHtml(theme)}">
 <head>

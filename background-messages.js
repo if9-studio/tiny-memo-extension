@@ -6,9 +6,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const tabId = sender.tab?.id;
       let newCount;
       try { newCount = await saveNote(message.text); } catch (error) {
-        const message = await saveErrorMessage(error);
-        sendResponse({ success: false, error: message });
-        if (tabId) await showSaveError(tabId, error);
+        const errorMessage = await saveErrorMessage(error);
+        sendResponse({ success: false, error: errorMessage });
+        if (tabId && !message.inline) await showSaveError(tabId, error);
         return;
       }
       sendResponse({ success: newCount !== null });

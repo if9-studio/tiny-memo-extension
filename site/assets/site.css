@@ -114,7 +114,6 @@ html[data-release-state="live"] .when-waitlist,
 .btn-inline { display: inline-flex; align-items: center; gap: 7px; }
 html[data-theme="dark"] .only-light { display: none; }
 html[data-theme="light"] .only-dark { display: none; }
-
 .site-header {
   position: sticky; top: 0; z-index: 40;
   background: color-mix(in srgb, var(--bg) 86%, transparent);
@@ -128,12 +127,10 @@ html[data-theme="light"] .only-dark { display: none; }
 .brand img { border-radius: 7px; }
 .brand-sub { color: var(--ink-3); font-weight: 400; font-size: 13px; margin-left: 2px; }
 @media (max-width: 1040px) { .brand-sub { display: none; } }
-
 .nav { display: flex; align-items: center; gap: 2px; margin-left: 6px; min-width: 0; }
 .nav a { padding: 6px 10px; border-radius: 7px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .nav a:hover { color: var(--ink); background: var(--surface); text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
-
 .header-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
 .icon-btn {
   display: inline-grid; place-items: center;
@@ -145,7 +142,6 @@ html[data-theme="light"] .only-dark { display: none; }
   cursor: pointer;
 }
 .icon-btn:hover { color: var(--ink); border-color: var(--line-2); }
-
 .lang-menu { position: relative; }
 .lang-menu summary {
   list-style: none;

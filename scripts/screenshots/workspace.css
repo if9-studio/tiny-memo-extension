@@ -175,8 +175,6 @@
       max-width: 720px;
     }
     .essay-body p {
-      margin: 0;
-      font-size: 16.5px;
-      line-height: 1.75;
+      margin: 0; font-size: 16.5px; line-height: 1.75;
       color: var(--ink-2);
     }
