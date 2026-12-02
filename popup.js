@@ -83,12 +83,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     copyMarkdownBtn.textContent = t("popup.copyMarkdown");
     clearNotesBtn.textContent = t("popup.copyAndClear");
-
     madeByIf9.innerHTML = i18n.renderBrandTextHtml(t("common.madeByIf9"));
     websiteLinkLabel.textContent = t("popup.websiteLink");
     websiteLink.title = t("popup.openWebsiteTitle");
     websiteLink.href = i18n.getWebsiteUrl(activeLanguage);
-
     modalTitle.textContent = t("siteConfigModal.title");
     domainInputLabel.textContent = t("siteConfigModal.domainLabel");
     domainInput.placeholder = t("siteConfigModal.domainPlaceholder");
@@ -96,18 +94,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     selectorInput.placeholder = t("siteConfigModal.selectorPlaceholder");
     cancelConfigBtn.textContent = t("common.cancel");
     saveConfigBtn.textContent = t("common.save");
-
     settings.refreshVoices();
     sites.relabel();
   }
-
   function syncLanguageMenuChecked(pref) {
     languageMenuList.querySelectorAll("[data-lang-value]").forEach((btn) => {
       const selected = btn.getAttribute("data-lang-value") === pref;
       btn.setAttribute("aria-checked", String(selected));
     });
   }
-
   async function initLanguage() {
     try {
       const stored = await chrome.storage.local.get(["appLanguage"]);
@@ -121,7 +116,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     applyTranslations();
   }
-
   languageMenuList.querySelectorAll("[data-lang-value]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const selected = i18n.normalizeLanguagePreference(btn.getAttribute("data-lang-value")) || "system";
@@ -136,30 +130,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
   });
-
   document.addEventListener("click", (event) => {
     if (languageMenu.hasAttribute("open") && !languageMenu.contains(event.target)) {
       languageMenu.removeAttribute("open");
     }
   });
-
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && languageMenu.hasAttribute("open")) {
       languageMenu.removeAttribute("open");
       languageMenuTrigger.focus();
     }
   });
-
-  await initLanguage();
-  await Promise.all([
-    notes.loadNotes(),
-    settings.loadMergeSetting(),
-    settings.loadAutoTtsSetting(),
-    settings.loadHoverButtonsSetting(),
-    sites.loadSiteConfigs(),
-  ]);
-  settings.loadTtsVoices();
-
   chrome.storage.onChanged.addListener(async (changes, namespace) => {
     if (namespace !== "local") return;
     if (changes.appLanguage) {
@@ -187,4 +168,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       sites.renderSiteConfigs(changes.siteConfigs.newValue || []);
     }
   });
+  await initLanguage();
+  await Promise.all([
+    notes.loadNotes(),
+    settings.loadMergeSetting(),
+    settings.loadAutoTtsSetting(),
+    settings.loadHoverButtonsSetting(),
+    sites.loadSiteConfigs(),
+  ]);
+  settings.loadTtsVoices();
 });

@@ -10,6 +10,7 @@
   let hoverButtonsEnabled = false;
   let isAutoTtsPlaying = false;
   let siteConfigs = [];
+  const changedDuringLoad = new Set();
   const ui = globalThis.createTinyMemoInlineControls({
     t: (...args) => t(...args), handleMemoButtonClick, handleTtsButtonClick,
   });
@@ -20,13 +21,14 @@
     ui.applyInlineTranslations();
   }
   chrome.storage.local.get(["autoTtsSetting", "hoverButtonsSetting", "siteConfigs", "appLanguage"], async (result) => {
-    autoTtsEnabled = result.autoTtsSetting === true;
-    hoverButtonsEnabled = result.hoverButtonsSetting === true;
-    siteConfigs = result.siteConfigs || [];
+    if (!changedDuringLoad.has("autoTtsSetting")) autoTtsEnabled = result.autoTtsSetting === true;
+    if (!changedDuringLoad.has("hoverButtonsSetting")) hoverButtonsEnabled = result.hoverButtonsSetting === true;
+    if (!changedDuringLoad.has("siteConfigs")) siteConfigs = result.siteConfigs || [];
     await refreshActiveLanguage();
   });
   chrome.storage.onChanged.addListener(async (changes, namespace) => {
     if (namespace !== "local") return;
+    Object.keys(changes).forEach(key => changedDuringLoad.add(key));
     if (changes.autoTtsSetting) {
       autoTtsEnabled = changes.autoTtsSetting.newValue === true;
     }
@@ -51,8 +53,9 @@
           ui.showTtsErrorNotification(t("inline.runtimeUnavailable"));
           return;
         }
-        chrome.runtime.sendMessage({ type: "SELECTION_FROM_CONTENT_SCRIPT", text }, (response) => {
-          if (chrome.runtime.lastError || (!response?.success && !response?.error)) {
+        chrome.runtime.sendMessage({ type: "SELECTION_FROM_CONTENT_SCRIPT", text, inline: true }, (response) => {
+          if (response?.error) ui.showTtsErrorNotification(response.error);
+          else if (chrome.runtime.lastError || !response?.success) {
             ui.showTtsErrorNotification(t("inline.addNoteFailed", { error: chrome.runtime.lastError?.message || response?.error || t("inline.ttsUnknownError") }));
           }
         });
@@ -75,7 +78,6 @@
           ui.showTtsErrorNotification(t("inline.runtimeUnavailable"));
           return;
         }
-
         chrome.runtime.sendMessage({ type: "TTS_REQUEST", text }, (response) => {
           if (chrome.runtime.lastError) {
             ui.showTtsErrorNotification(t("inline.ttsRequestFailed", { error: chrome.runtime.lastError.message }));
@@ -92,7 +94,6 @@
       }
     }
   }
-
   function playTtsAudio(audioUrl) {
     const audio = new Audio(audioUrl);
     audio.play().catch((error) => {
@@ -100,17 +101,14 @@
       ui.showTtsErrorNotification(t("inline.audioPlayFailed"));
     });
   }
-
   function requestAndPlayTts(text) {
     if (!text || isAutoTtsPlaying) return;
     isAutoTtsPlaying = true;
-
     try {
       if (!globalThis.chrome?.runtime) {
         isAutoTtsPlaying = false;
         return;
       }
-
       chrome.runtime.sendMessage({ type: "TTS_REQUEST", text }, (response) => {
         isAutoTtsPlaying = false;
         if (!chrome.runtime.lastError && response && response.success && response.audio_url) {
@@ -121,13 +119,10 @@
       isAutoTtsPlaying = false;
     }
   }
-
   document.addEventListener("mouseup", (event) => {
     if (ui.isOwnControl(event.target)) return;
-
     const selection = window.getSelection();
     const selectedText = selection?.toString().trim();
-
     if (selectedText && selection.rangeCount) {
       ui.hideHoverIcons();
       const range = selection.getRangeAt(0);
@@ -140,7 +135,6 @@
       ui.hideSelectionButtons();
     }
   });
-
   document.addEventListener(
     "mousedown",
     (event) => {
@@ -154,7 +148,6 @@
     },
     true
   );
-
   let selectionHideTimeout = null;
   document.addEventListener("selectionchange", () => {
     clearTimeout(selectionHideTimeout);
@@ -167,9 +160,7 @@
       }
     }, 150);
   });
-
   const findHoverableParent = globalThis.createTinyMemoHoverMatcher(ui, () => siteConfigs);
-
   document.addEventListener("mouseover", (event) => {
     if (!hoverButtonsEnabled) return;
     if (ui.isOwnControl(event.target)) {
@@ -179,7 +170,6 @@
     const target = findHoverableParent(event.target);
     if (target) ui.showHoverIcons(target);
   });
-
   document.addEventListener("mouseout", (event) => {
     if (!hoverButtonsEnabled || ui.isOwnControl(event.relatedTarget)) return;
     const current = ui.hoverElement();

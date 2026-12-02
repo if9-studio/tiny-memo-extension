@@ -135,7 +135,6 @@
 
     const queryOverride = readQueryOverride();
     if (queryOverride) return queryOverride;
-
     try {
       if (typeof chrome !== "undefined" && chrome && chrome.storage && chrome.storage.local) {
         const stored = await chrome.storage.local.get(["appLanguage"]);
@@ -145,10 +144,8 @@
     } catch (_err) {
       // Fall back to browser locale when storage is unavailable
     }
-
     return resolveBrowserLanguage(opts.candidates);
   }
-
   function createTranslator(language, catalog) {
     const activeCatalog = catalog || globalScope.__TINY_MEMO_CATALOG__ || {};
     const activeLang = normalizeLocale(language) || EXT_DEFAULT_LANGUAGE;
@@ -156,10 +153,8 @@
       return lookupMessage(activeCatalog, activeLang, key, params);
     };
   }
-
   const { globeSvg, settingsSvg, hashSvg, pencilSvg, trash2Svg, arrowUpRightSvg, if9WordSvg, renderBrandTextHtml, getWebsiteUrl } =
     globalScope.createTinyMemoVisuals(normalizeLocale, EXT_DEFAULT_LANGUAGE);
-
   globalScope.TinyMemoI18n = {
     EXT_LANGUAGES,
     EXT_DEFAULT_LANGUAGE,

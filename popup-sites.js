@@ -10,6 +10,7 @@ globalThis.createTinyMemoPopupSites = function ({ t, showStatus, i18n }) {
   const saveConfigBtn = document.getElementById("saveConfigBtn");
   const cancelConfigBtn = document.getElementById("cancelConfigBtn");
   let cachedSiteConfigs = [];
+  let loadVersion = 0;
 
   function showModalError(message) {
     modalStatus.textContent = message;
@@ -22,16 +23,17 @@ globalThis.createTinyMemoPopupSites = function ({ t, showStatus, i18n }) {
   }
 
   async function loadSiteConfigs() {
+    const version = ++loadVersion;
     try {
       const data = await chrome.storage.local.get(["siteConfigs"]);
-      cachedSiteConfigs = data.siteConfigs || [];
-      renderSiteConfigs(cachedSiteConfigs);
+      if (version === loadVersion) renderSiteConfigs(data.siteConfigs || []);
     } catch (error) {
       console.error("[Tiny Memo] Failed to load site configs:", error);
     }
   }
 
   function renderSiteConfigs(configs) {
+    loadVersion++;
     cachedSiteConfigs = configs;
     siteConfigList.innerHTML = "";
     if (!configs || configs.length === 0) {

@@ -95,7 +95,6 @@
       }
       return ttsButton;
     }
-
     function getHoverMemoIcon() {
       if (!hoverMemoIcon) {
         hoverMemoIcon = createHoverIcon(HOVER_MEMO_ICON_ID, ADD_NOTE_ICON_SVG, t("inline.addToMemo"));
@@ -107,7 +106,6 @@
       }
       return hoverMemoIcon;
     }
-
     function getHoverTtsIcon() {
       if (!hoverTtsIcon) {
         hoverTtsIcon = createHoverIcon(HOVER_TTS_ICON_ID, PLAY_TTS_ICON_SVG, t("inline.playVoice"));
@@ -119,25 +117,21 @@
       }
       return hoverTtsIcon;
     }
-
     function showSelectionButtons(x, y) {
       const mButton = getSelectionMemoButton();
       const tButton = getSelectionTtsButton();
       mButton.style.left = `${x + 5}px`;
       mButton.style.top = `${y + window.scrollY - 5}px`;
       mButton.style.display = "block";
-
       const memoWidth = mButton.getBoundingClientRect().width;
       tButton.style.left = `${x + 15 + memoWidth}px`;
       tButton.style.top = `${y + window.scrollY - 5}px`;
       tButton.style.display = "block";
     }
-
     function hideSelectionButtons() {
       if (memoButton && memoButton.style.display !== "none") memoButton.style.display = "none";
       if (ttsButton && ttsButton.style.display !== "none") ttsButton.style.display = "none";
     }
-
     function showHoverIcons(element) {
       if (!element?.isConnected) return;
       clearTimeout(hideHoverIconsTimeout);
@@ -152,12 +146,10 @@
       }
       element.appendChild(container);
     }
-
     function scheduleHideHoverIcons() {
       clearTimeout(hideHoverIconsTimeout);
       hideHoverIconsTimeout = setTimeout(hideHoverIcons, 500);
     }
-
     function hideHoverIcons() {
       clearTimeout(hideHoverIconsTimeout);
       iconsContainer?.remove();
@@ -167,7 +159,6 @@
       previousPosition = null;
       lastHoveredElement = null;
     }
-
     function isOwnControl(target) {
       if (!target) return false;
       return Boolean(
@@ -178,7 +169,6 @@
           target === memoButton || target === ttsButton
       );
     }
-
     return {
       applyInlineTranslations, showSelectionButtons, hideSelectionButtons, showHoverIcons,
       hideHoverIcons, scheduleHideHoverIcons, isOwnControl, showTtsErrorNotification,
