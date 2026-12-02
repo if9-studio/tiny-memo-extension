@@ -78,7 +78,9 @@ globalThis.__TINY_MEMO_CATALOG__["de"] = {
     "clearNotesError": "Fehler beim Leeren der Notizen.",
     "ttsRequestFailed": "TTS-Anfrage fehlgeschlagen ({status})",
     "ttsServiceError": "TTS-Dienst meldete einen Fehler",
-    "fetchVoicesFailed": "TTS-Stimmen konnten nicht geladen werden ({status})"
+    "fetchVoicesFailed": "TTS-Stimmen konnten nicht geladen werden ({status})",
+    "storageFull": "Der Speicher ist voll. Kopiere und lösche einige Notizen und versuche es erneut.",
+    "saveNoteError": "Die Notiz konnte nicht gespeichert werden. Bitte erneut versuchen."
   },
   "notification": {
     "noteAdded": "+1 gespeichert · {count} Notizen gesamt",

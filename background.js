@@ -12,19 +12,15 @@ importScripts(
   "catalog/zh-TW.js",
   "i18n.js",
 );
-
-importScripts("memo-storage.js");
+importScripts("memo-storage.js", "background-notification.js", "background-tts.js");
 const memoStorage = createTinyMemoStorage(chrome.storage.local);
-
 const CONTEXT_MENU_ID = "addSelectionToMemo";
-
 async function getTranslator() {
   const i18n = globalThis.TinyMemoI18n;
   const catalog = globalThis.__TINY_MEMO_CATALOG__ || {};
   const lang = await i18n.getActiveLanguage();
   return i18n.createTranslator(lang, catalog);
 }
-
 async function syncContextMenuTitle() {
   try {
     const t = await getTranslator();
@@ -65,53 +61,22 @@ async function saveNote(text) {
     return await memoStorage.appendNote(noteToSave);
   } catch (error) {
     console.error("[Tiny Memo] Error saving note:", error);
-    return null;
+    throw error;
   }
 }
 
-async function synthesizeSpeech(text) {
+async function saveErrorMessage(error) {
   const t = await getTranslator();
-  try {
-    const settings = await chrome.storage.local.get(["ttsVoice"]);
-    const voice = settings.ttsVoice || "zh-CN-XiaoxiaoNeural";
-
-    const response = await fetch("http://localhost:5020/api/tts", {
-      method: "POST",
-      signal: AbortSignal.timeout(120000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text,
-        voice,
-        return_type: "url",
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(t("background.ttsRequestFailed", { status: response.status }));
-    }
-
-    const data = await response.json();
-    if (data.success) {
-      return data.audio_url;
-    }
-    throw new Error(data.error || t("background.ttsServiceError"));
-  } catch (error) {
-    console.error("[Tiny Memo] TTS synthesis error:", error);
-    return null;
-  }
+  return t(/quota|QUOTA_BYTES/i.test(error?.message || "") ? "background.storageFull" : "background.saveNoteError");
 }
 
-async function getAvailableVoices() {
-  const t = await getTranslator();
+async function showSaveError(tabId, error) {
+  if (!tabId) return;
   try {
-    const response = await fetch("http://localhost:5020/api/voices", { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) {
-      throw new Error(t("background.fetchVoicesFailed", { status: response.status }));
-    }
-    return await response.json();
-  } catch (error) {
-    console.error("[Tiny Memo] Error fetching TTS voices:", error);
-    return {};
+    const message = await saveErrorMessage(error);
+    await chrome.scripting.executeScript({ target: { tabId }, func: showTinyMemoSaveError, args: [message] });
+  } catch (notificationError) {
+    console.error("[Tiny Memo] Could not show save error:", notificationError);
   }
 }
 
@@ -168,7 +133,11 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === CONTEXT_MENU_ID && info.selectionText) {
     const selectedText = info.selectionText.trim();
     const tabId = tab?.id;
-    const newCount = await saveNote(selectedText);
+    let newCount;
+    try { newCount = await saveNote(selectedText); } catch (error) {
+      await showSaveError(tabId, error);
+      return;
+    }
     if (newCount !== null && tabId) {
       try {
         const strings = await buildNotificationStrings(newCount);
@@ -201,7 +170,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "SELECTION_FROM_CONTENT_SCRIPT" && message.text) {
     (async () => {
       const tabId = sender.tab?.id;
-      const newCount = await saveNote(message.text);
+      let newCount;
+      try { newCount = await saveNote(message.text); } catch (error) {
+        const message = await saveErrorMessage(error);
+        sendResponse({ success: false, error: message });
+        if (tabId) await showSaveError(tabId, error);
+        return;
+      }
       sendResponse({ success: newCount !== null });
       if (newCount !== null && tabId) {
         try {
@@ -257,127 +232,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return false;
 });
 
-function showTinyMemoNotification(noteCount, strings) {
-  const copy = strings || {};
-  const existingNotification = document.getElementById("tiny-memo-notification");
-  if (existingNotification) {
-    existingNotification.remove();
-  }
-
-  const notificationId = "tiny-memo-notification";
-  const notification = document.createElement("div");
-  notification.id = notificationId;
-
-  Object.assign(notification.style, {
-    position: "fixed",
-    top: "20px",
-    right: "20px",
-    backgroundColor: "rgba(0, 0, 0, 0.85)",
-    color: "#FFFFFF",
-    padding: "12px 18px",
-    borderRadius: "6px",
-    zIndex: "2147483647",
-    fontFamily: "sans-serif",
-    fontSize: "14px",
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "15px",
-    boxShadow: "0 3px 10px rgba(0,0,0,0.3)",
-    opacity: "0",
-    transition: "opacity 0.3s ease-in-out",
-  });
-
-  const message = document.createElement("span");
-  message.textContent = copy.noteAdded || `+1 (${noteCount})`;
-  message.style.whiteSpace = "nowrap";
-  message.style.fontVariantNumeric = "tabular-nums";
-  notification.appendChild(message);
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = copy.copyAndClear || "Copy & Clear";
-  Object.assign(button.style, {
-    backgroundColor: "#4CAF50",
-    border: "none",
-    color: "#FFFFFF",
-    padding: "6px 10px",
-    textAlign: "center",
-    textDecoration: "none",
-    display: "inline-block",
-    fontSize: "12px",
-    fontWeight: "500",
-    borderRadius: "4px",
-    cursor: "pointer",
-    flexShrink: "0",
-  });
-
-  let timeoutId = null;
-  const removeNotification = (force = false) => {
-    if (timeoutId) clearTimeout(timeoutId);
-    const elem = document.getElementById(notificationId);
-    if (elem) {
-      elem.style.opacity = "0";
-      setTimeout(
-        () => {
-          elem.remove();
-        },
-        force ? 0 : 300
-      );
-    }
-  };
-
-  button.onclick = () => {
-    try {
-      chrome.storage.local.get(["memoNotes", "memoNotesClearRevision"], async (result) => {
-        if (chrome.runtime.lastError) {
-          message.textContent = copy.fetchNotesError || "Error";
-          return;
-        }
-        const notes = result.memoNotes || [];
-        if (notes.length > 0) {
-          const markdownNotes = notes.map((note) => `- ${note}`).join("\n");
-          try {
-            await navigator.clipboard.writeText(markdownNotes);
-            chrome.runtime.sendMessage({ type: "COPY_AND_CLEAR_REQUEST", notes, revision: result.memoNotesClearRevision ?? 0 }, (response) => {
-              if (chrome.runtime.lastError) {
-                message.textContent = copy.clearFailedComm || "Error";
-              } else if (response && response.success) {
-                message.textContent = copy.clearSuccess || "Cleared";
-              } else {
-                message.textContent = response?.message || copy.clearFailed || "Error";
-              }
-              setTimeout(() => removeNotification(false), 900);
-            });
-          } catch (_copyError) {
-            message.textContent = copy.copyFailed || "Copy failed";
-            setTimeout(() => removeNotification(false), 1200);
-          }
-        } else {
-          message.textContent = copy.noNotesToCopy || "Empty";
-          setTimeout(() => removeNotification(false), 900);
-        }
-      });
-    } catch (_error) {
-      message.textContent = copy.buttonActionError || "Error";
-      setTimeout(() => removeNotification(false), 1200);
-    }
-  };
-  notification.appendChild(button);
-
-  document.body.appendChild(notification);
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      notification.style.opacity = "1";
-    });
-  });
-
-  timeoutId = setTimeout(removeNotification, 3000);
-  notification.onmouseenter = () => clearTimeout(timeoutId);
-  notification.onmouseleave = () => {
-    timeoutId = setTimeout(removeNotification, 3000);
-  };
-}
 
 console.log("[Tiny Memo] background.js loaded.");

@@ -130,7 +130,7 @@ test("2. _locales/*/messages.json and i18n-catalog.js are 100% synced with Local
   const manifest = JSON.parse(await readFile(path.join(ROOT, "manifest.json"), "utf8"));
   assert.deepEqual(manifest.content_scripts[0].js, [...scripts, "inline-controls.js", "inline_button_handler.js"]);
   const popup = await readFile(path.join(ROOT, manifest.action.default_popup), "utf8");
-  assert.deepEqual([...popup.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), [...scripts, "popup-sections.js", "popup.js"]);
+  assert.deepEqual([...popup.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), [...scripts, "popup-sections.js", "popup-settings.js", "popup.js"]);
   const background = await readFile(path.join(ROOT, manifest.background.service_worker), "utf8");
   const imports = background.match(/importScripts\(([^)]*)\)/)[1];
   assert.deepEqual([...imports.matchAll(/"([^"]+)"/g)].map(m => m[1]), scripts);
@@ -161,6 +161,9 @@ test("3. Extension source files have zero hardcoded Han characters, zero forbidd
     "popup.css",
     "popup.js",
     "popup-sections.js",
+    "popup-settings.js",
+    "background-notification.js",
+    "background-tts.js",
     "memo-storage.js",
     "content_script.js",
     "inline_button_handler.js",

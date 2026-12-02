@@ -78,7 +78,9 @@ globalThis.__TINY_MEMO_CATALOG__["ru"] = {
     "clearNotesError": "Ошибка при очистке заметок.",
     "ttsRequestFailed": "Ошибка запроса TTS ({status})",
     "ttsServiceError": "Сервис TTS вернул ошибку",
-    "fetchVoicesFailed": "Не удалось получить список голосов TTS ({status})"
+    "fetchVoicesFailed": "Не удалось получить список голосов TTS ({status})",
+    "storageFull": "Хранилище заполнено. Скопируйте и очистите несколько заметок и повторите попытку.",
+    "saveNoteError": "Не удалось сохранить заметку. Повторите попытку."
   },
   "notification": {
     "noteAdded": "+1 сохранено · заметок: {count}",

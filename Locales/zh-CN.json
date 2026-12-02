@@ -76,7 +76,9 @@
     "clearNotesError": "清空笔记时出错。",
     "ttsRequestFailed": "TTS 请求失败（{status}）",
     "ttsServiceError": "TTS 服务返回错误",
-    "fetchVoicesFailed": "获取语音列表失败（{status}）"
+    "fetchVoicesFailed": "获取语音列表失败（{status}）",
+    "storageFull": "存储空间已满，请复制并清理一些便签后重试。",
+    "saveNoteError": "保存便签失败，请重试。"
   },
   "notification": {
     "noteAdded": "记录 +1 · 当前共 {count} 条",

@@ -60,8 +60,8 @@
         }
 
         chrome.runtime.sendMessage({ type: "SELECTION_FROM_CONTENT_SCRIPT", text }, (response) => {
-          if (chrome.runtime.lastError || !response?.success) {
-            ui.showTtsErrorNotification(t("inline.addNoteFailed", { error: chrome.runtime.lastError?.message || t("inline.ttsUnknownError") }));
+          if (chrome.runtime.lastError || (!response?.success && !response?.error)) {
+            ui.showTtsErrorNotification(t("inline.addNoteFailed", { error: chrome.runtime.lastError?.message || response?.error || t("inline.ttsUnknownError") }));
           }
         });
       } catch (error) {
