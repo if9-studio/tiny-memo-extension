@@ -79,7 +79,9 @@ globalThis.__TINY_MEMO_CATALOG__["en"] = {
     "clearNotesError": "Error clearing notes.",
     "ttsRequestFailed": "TTS request failed ({status})",
     "ttsServiceError": "TTS service returned an error",
-    "fetchVoicesFailed": "Failed to fetch TTS voices ({status})"
+    "fetchVoicesFailed": "Failed to fetch TTS voices ({status})",
+    "storageFull": "Storage is full. Copy and clear some notes, then try again.",
+    "saveNoteError": "Could not save the note. Please try again."
   },
   "notification": {
     "noteAdded": "+1 saved · {count} notes total",

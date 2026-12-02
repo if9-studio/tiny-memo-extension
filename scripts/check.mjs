@@ -40,6 +40,6 @@ for (const locale of NON_CJK_LOCALES) {
 run("node", ["site/tools/build.mjs"], {
   TINY_MEMO_BUILD_OFFLINE: process.env.TINY_MEMO_BUILD_OFFLINE ?? "1",
 });
-run("node", ["--test", "tests/i18n-seo.test.mjs", "site/tools/site.test.mjs"], {
+run("node", ["--test", "tests/i18n-seo.test.mjs", "tests/storage-concurrency.test.mjs", "site/tools/site.test.mjs"], {
   TINY_MEMO_BUILD_OFFLINE: process.env.TINY_MEMO_BUILD_OFFLINE ?? "1",
 });

@@ -46,3 +46,60 @@ test('two popup writes operate on the current site rules by value', async () => 
   await Promise.all([notes.changeSiteConfig('remove', old), notes.changeSiteConfig('add', add)]);
   assert.deepEqual(state.siteConfigs, [keep, add]);
 });
+
+
+test('quota failures preserve stored notes and do not poison later writes', async () => {
+  const state = { memoNotes: ['existing'] };
+  let full = true;
+  const storage = {
+    async get() { return structuredClone(state); },
+    async set(update) {
+      if (full) throw new Error('QUOTA_BYTES quota exceeded');
+      Object.assign(state, structuredClone(update));
+    },
+  };
+  const create = runInNewContext(source + '\ncreateTinyMemoStorage;', {});
+  const notes = create(storage);
+  await assert.rejects(notes.appendNote('too large'), /QUOTA_BYTES/);
+  assert.deepEqual(state.memoNotes, ['existing']);
+  full = false;
+  assert.equal(await notes.appendNote('retry'), 2);
+  assert.deepEqual(state.memoNotes, ['existing', 'retry']);
+});
+
+test('popup renders hostile note text as textarea value, never HTML or a link', async () => {
+  const popupSource = await readFile(new URL('../popup-sections.js', import.meta.url), 'utf8');
+  const elements = Object.fromEntries(['notesDisplay', 'notesCountBadge', 'copyMarkdownBtn', 'clearNotesBtn'].map(id => [id, {
+    value: '', textContent: '', addEventListener() {},
+    set innerHTML(value) { throw new Error(`unsafe HTML: ${value}`); },
+  }]));
+  const hostile = '<img src=x onerror=alert(1)> javascript:alert(1) & "quoted"';
+  const context = { document: { getElementById: id => elements[id] }, chrome: { storage: { local: { get: async () => ({ memoNotes: [hostile] }) } } }, console };
+  const create = runInNewContext(popupSource + '\ncreateTinyMemoPopupNotes;', context);
+  await create({ t: key => key, showStatus() {} }).loadNotes();
+  assert.equal(elements.notesDisplay.value, hostile);
+});
+
+test('background reports a quota failure to the capture caller and page', async () => {
+  const background = await readFile(new URL('../background.js', import.meta.url), 'utf8');
+  const listeners = {};
+  const event = name => ({ addListener: fn => { listeners[name] = fn; } });
+  const notices = [];
+  const chrome = {
+    storage: { local: { get: async () => ({}), set: async () => { throw new Error('QUOTA_BYTES exceeded'); } }, onChanged: event('changed') },
+    runtime: { onInstalled: event('installed'), onStartup: event('startup'), onMessage: event('message'), getURL: x => x },
+    contextMenus: { onClicked: event('context') },
+    commands: { onCommand: event('command') },
+    scripting: { executeScript: async args => notices.push(args) },
+  };
+  const context = { chrome, console, importScripts() {}, showTinyMemoSaveError() {},
+    TinyMemoI18n: { getActiveLanguage: async () => 'en', createTranslator: () => key => key },
+  };
+  runInNewContext(source + '\n' + background, context);
+  const response = await new Promise(resolve => listeners.message({ type: 'SELECTION_FROM_CONTENT_SCRIPT', text: 'hello' }, { tab: { id: 7 } }, resolve));
+  assert.equal(response.success, false);
+  assert.equal(response.error, 'background.storageFull');
+  await delay(0);
+  assert.equal(notices[0].target.tabId, 7);
+  assert.equal(notices[0].args[0], 'background.storageFull');
+});

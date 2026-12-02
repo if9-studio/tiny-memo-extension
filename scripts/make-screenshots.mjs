@@ -6,24 +6,19 @@
  * selection/hover controls (inline_button_handler.js) and real popup.html UI.
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import fs from "node:fs";
 import fsp from "node:fs/promises";
 import { renderWorkspaceHtml } from "./screenshots/workspace.mjs";
 import { buildPopupThemeCss, renderCompositorHtml } from "./screenshots/compositor.mjs";
 import { startLocalServers } from "./screenshots/servers.mjs";
+import { loadPlaywright, parseWebpDimensions, sha256, assertCleanDom, capturePng } from "./screenshots/verify.mjs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const FIXTURES_PATH = path.join(ROOT, "demo", "fixtures.json");
 const OUT_ROOT = path.join(ROOT, "site", "public", "screenshots");
 const ICON_PATH = path.join(ROOT, "icons", "icon48.png");
-
-const HAN_RE = /[\u3400-\u9fff\uf900-\ufaff]/u;
-const FORBIDDEN_RE = /lorem ipsum|@gmail\.com|@qq\.com/i;
 const LANGS = ["en", "zh-CN"];
 const THEMES = ["light", "dark"];
 const SCENE_KEYS = [
@@ -33,113 +28,13 @@ const SCENE_KEYS = [
   "04-quick-note-composer",
   "05-markdown-export-locale",
 ];
-
-async function loadPlaywright() {
-  const candidates = [
-    "playwright",
-    process.env.PLAYWRIGHT_PATH,
-    "/Users/redwinam/Developer/bin/开发启动器/node_modules/playwright/index.mjs",
-  ].filter(Boolean);
-  for (const mod of candidates) {
-    try {
-      return await import(mod);
-    } catch {
-      // Try next candidate
-    }
-  }
-  throw new Error("Playwright not found. Set PLAYWRIGHT_PATH or install playwright.");
-}
-
-function parseWebpDimensions(buffer) {
-  if (buffer.length < 30) throw new Error("File too small to be WebP");
-  if (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WEBP") {
-    throw new Error("Invalid RIFF/WEBP signature");
-  }
-  const chunk = buffer.toString("ascii", 12, 16);
-  if (chunk === "VP8X") {
-    return {
-      width: 1 + (buffer[24] | (buffer[25] << 8) | (buffer[26] << 16)),
-      height: 1 + (buffer[27] | (buffer[28] << 8) | (buffer[29] << 16)),
-    };
-  }
-  if (chunk === "VP8 " && buffer[23] === 0x9d && buffer[24] === 0x01 && buffer[25] === 0x2a) {
-    return {
-      width: buffer.readUInt16LE(26) & 0x3fff,
-      height: buffer.readUInt16LE(28) & 0x3fff,
-    };
-  }
-  if (chunk === "VP8L" && buffer[20] === 0x2f) {
-    const bits = buffer.readUInt32LE(21);
-    return {
-      width: (bits & 0x3fff) + 1,
-      height: ((bits >> 14) & 0x3fff) + 1,
-    };
-  }
-  throw new Error(`Unsupported WebP chunk: ${chunk}`);
-}
-
-function sha256(buf) {
-  return createHash("sha256").update(buf).digest("hex");
-}
-
-async function assertCleanDom(page, locale, label) {
-  const report = await page.evaluate(() => {
-    const isVisible = (el) => {
-      const style = window.getComputedStyle(el);
-      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
-      const closedDetails = el.closest("details:not([open])");
-      if (closedDetails && !el.closest("summary")) return false;
-      return true;
-    };
-
-    const chunks = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parent = node.parentElement;
-      if (!parent || !isVisible(parent)) continue;
-      if (["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue;
-      const txt = node.nodeValue?.trim();
-      if (txt) chunks.push(txt);
-    }
-    document.querySelectorAll("textarea, input, select").forEach((el) => {
-      if (!isVisible(el)) return;
-      if (el.tagName === "SELECT") {
-        const selected = el.options?.[el.selectedIndex];
-        if (selected?.textContent) chunks.push(selected.textContent.trim());
-      } else if ("value" in el && el.value) {
-        chunks.push(String(el.value));
-      }
-      if ("placeholder" in el && el.placeholder) {
-        chunks.push(String(el.placeholder));
-      }
-    });
-    return chunks.join("\n");
-  });
-
-  if (FORBIDDEN_RE.test(report)) {
-    throw new Error(`Forbidden text found in ${label}: ${report.match(FORBIDDEN_RE)?.[0]}`);
-  }
-  if (locale === "en" && HAN_RE.test(report)) {
-    throw new Error(`Han character leaked into EN DOM (${label}): "${report.match(HAN_RE)?.[0]}"`);
-  }
-}
-
-async function capturePng(page, outputPath) {
-  // The three pages share an isolated headless context. Activate the one being captured.
-  await page.bringToFront();
-  return page.screenshot({ path: outputPath, type: "png", timeout: 20_000 });
-}
-
 async function main() {
   const fixtures = JSON.parse(await fsp.readFile(FIXTURES_PATH, "utf8"));
   const iconDataUri = `data:image/png;base64,${(await fsp.readFile(ICON_PATH)).toString("base64")}`;
   const { chromium } = await loadPlaywright();
-
   const servers = await startLocalServers(fixtures);
   const userDataDir = await fsp.mkdtemp(path.join(os.tmpdir(), "tiny-memo-shots-"));
   const tempWorkDir = await fsp.mkdtemp(path.join(os.tmpdir(), "tiny-memo-png-"));
-
   let context;
   const manifestCheck = new Map();
 

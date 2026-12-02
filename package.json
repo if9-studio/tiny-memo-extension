@@ -6,7 +6,8 @@
   "scripts": {
     "sync:locales": "node scripts/sync-locales.mjs",
     "build:site": "npm --prefix site run build",
-    "test:ext": "node --test tests/i18n-seo.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ext": "node --test tests/*.test.mjs",
     "test:site": "npm --prefix site test",
     "check": "node scripts/check.mjs"
   }

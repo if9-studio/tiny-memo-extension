@@ -78,7 +78,9 @@ globalThis.__TINY_MEMO_CATALOG__["fr"] = {
     "clearNotesError": "Erreur lors de la suppression des notes.",
     "ttsRequestFailed": "Échec de la requête TTS ({status})",
     "ttsServiceError": "Le service TTS a renvoyé une erreur",
-    "fetchVoicesFailed": "Impossible de récupérer les voix TTS ({status})"
+    "fetchVoicesFailed": "Impossible de récupérer les voix TTS ({status})",
+    "storageFull": "Le stockage est plein. Copiez et effacez quelques notes, puis réessayez.",
+    "saveNoteError": "Impossible de sauvegarder la note. Veuillez réessayer."
   },
   "notification": {
     "noteAdded": "+1 enregistré · {count} notes au total",

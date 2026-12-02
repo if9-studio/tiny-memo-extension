@@ -77,7 +77,9 @@ globalThis.__TINY_MEMO_CATALOG__["ko"] = {
     "clearNotesError": "메모를 비우는 중 오류가 발생했습니다.",
     "ttsRequestFailed": "TTS 요청 실패 ({status})",
     "ttsServiceError": "TTS 서비스에서 오류를 반환했습니다",
-    "fetchVoicesFailed": "TTS 음성 목록을 가져오지 못했습니다 ({status})"
+    "fetchVoicesFailed": "TTS 음성 목록을 가져오지 못했습니다 ({status})",
+    "storageFull": "저장 공간이 가득 찼습니다. 메모를 복사하고 지운 후 다시 시도하세요.",
+    "saveNoteError": "메모를 저장하지 못했습니다. 다시 시도하세요."
   },
   "notification": {
     "noteAdded": "+1 저장 · 총 {count}개",

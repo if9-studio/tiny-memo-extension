@@ -76,7 +76,9 @@
     "clearNotesError": "清空筆記時發生錯誤。",
     "ttsRequestFailed": "TTS 請求失敗（{status}）",
     "ttsServiceError": "TTS 服務傳回錯誤",
-    "fetchVoicesFailed": "取得語音清單失敗（{status}）"
+    "fetchVoicesFailed": "取得語音清單失敗（{status}）",
+    "storageFull": "儲存空間已滿，請複製並清除一些便箋後重試。",
+    "saveNoteError": "儲存便箋失敗，請重試。"
   },
   "notification": {
     "noteAdded": "記錄 +1 · 目前共 {count} 筆",
