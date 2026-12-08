@@ -8,7 +8,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
-    { "pattern": "tiny-memo.if9.cool/*", "zone_name": "if9.cool" }
+    // if9.me 必须并列：wrangler deploy 会按这里覆盖线上路由，漏写会让站点 522
+    { "pattern": "tiny-memo.if9.cool/*", "zone_name": "if9.cool" },
+    { "pattern": "tiny-memo.if9.cool/*", "zone_name": "if9.me" }
   ],
   "assets": {
     "directory": "./dist",
